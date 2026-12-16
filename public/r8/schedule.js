@@ -13,7 +13,8 @@ let day = days.includes(params.get('day')) ? params.get('day') : '전체';
 let mode = params.get('mode') === 'regular' ? 'regular' : 'trial';
 let wanted = params.get('lesson'), data, active, loading=false, sending=false, received=false;
 const key = 'do-verified-schedule-v1';
-const tag = l => '<span class="tag '+l.registrationStatus+'">'+esc(statuses[l.registrationStatus])+'</span>';
+const label = l => l.vacant && l.registrationStatus==='open' ? '빈자리 · 신청 가능' : statuses[l.registrationStatus];
+const tag = l => '<span class="tag '+l.registrationStatus+'">'+esc(label(l))+'</span>';
 function controls(id,options,current,handler) {
   const el=$(id);
   for(const [v,label] of Object.entries(options)){
@@ -49,7 +50,7 @@ function render(){
     const items=list.filter(l=>l.day===d);
     return '<section class="day"><h3>'+d+'요일 <small>'+items.length+'개</small></h3><div class="cards">'+
       items.map(l=>'<button type="button" class="card '+l.category+'" data-id="'+esc(l.id)+'" aria-haspopup="dialog" aria-label="'+
-        esc([d+'요일',hours(l),sports[l.category],l.name,l.grade,l.place,offline?'확인 중':statuses[l.registrationStatus]].join(' '))+'">'+
+        esc([d+'요일',hours(l),sports[l.category],l.name,l.grade,l.place,offline?'확인 중':label(l)].join(' '))+'">'+
         '<span class="itemhead">'+hours(l)+'<span aria-hidden="true">↗</span></span><small>'+sports[l.category]+' · '+esc(l.place)+'</small><b>'+esc(l.grade)+'</b><small>'+esc(l.name)+'</small>'+
         (offline?'<span class="tag">확인 중</span>':tag(l))+'</button>').join('')+'</div></section>';
   }).join('');

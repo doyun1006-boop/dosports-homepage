@@ -716,6 +716,12 @@ body.sheet-open { overflow: hidden; }
   <div class="grid-2" style="gap:24px;align-items:start">
     <section class="form-group" aria-labelledby="g-class">
       <div><h2 id="g-class">수업 신청</h2><span>신규 가입 · 특강 신청</span></div>
+      <a class="form-card" href="/r8/?mode=trial" target="_blank" rel="noopener">
+        <span class="kind youth">체험</span><span class="t"><b>체험 수업 신청</b><span>종목과 요일을 고르고 체험 가능 여부 문의</span></span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+      </a>
+      <a class="form-card" href="/r8/?mode=regular" target="_blank" rel="noopener">
+        <span class="kind adult">정규</span><span class="t"><b>정규 수강 신청</b><span>희망 반 선택 · 상담 후 등록 확정</span></span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
+      </a>
       <a class="form-card" href="https://docs.google.com/forms/d/1yTh77MtHvM2AvD4Dyq1pRTf5t-_stKnjQ8hQmJBEg60/viewform" target="_blank" rel="noopener">
         <span class="kind hot">특강</span><span class="t"><b>26-27 겨울방학특강 신청</b><span>1차 4주 · 2차 2주 · 주 1회부터 선택</span></span><span class="badge-hot">모집중</span><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>
       </a>
@@ -752,12 +758,12 @@ body.sheet-open { overflow: hidden; }
 <section class="view" id="view-schedule" data-view="schedule" aria-label="시간표" style="gap:16px">
   <div class="view-head">
     <h1>실시간 시간표<span class="live">● LIVE</span></h1>
-    <p>수업 시간과 남은 자리를 확인하세요. 관리자 페이지에서 바꾸면 바로 반영됩니다.</p>
+    <p>수업 시간과 모집 상태를 확인하세요. 체험과 정규 수강은 희망 반을 선택한 뒤 신청할 수 있습니다.</p>
   </div>
   <iframe class="schedule-frame" data-src="https://dosportstt.netlify.app/" title="DO SPORTS 실시간 시간표" loading="lazy"></iframe>
   <div class="schedule-actions">
     <a href="https://dosportstt.netlify.app/" target="_blank" rel="noopener">시간표 크게 보기</a>
-    <a href="/apply" data-tab="apply">수강 신청하기</a>
+    <a href="/r8/">반별 체험 · 수강 신청</a>
   </div>
 </section>
 

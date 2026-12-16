@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>주간 시간표 · 체험 및 정규 수강 신청 | DO SPORTS 잠실점</title>
+  <meta name="description" content="DO SPORTS 잠실점 농구, 축구, 키즈 수업을 요일별로 살펴보고 체험이나 정규반 상담을 신청하세요.">
+  <link rel="icon" href="/assets/logo-160.webp">
+  <link rel="stylesheet" href="./schedule.css">
+  <script src="./schedule.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <a class="brand" href="/" target="_top"><img src="/assets/logo-white.webp" width="44" height="44" alt="">DO SPORTS <small>잠실점</small></a>
+    <a href="/apply" target="_top">신규 가입서 ↗</a>
+  </div></header>
+  <main class="wrap">
+    <div class="mast">
+      <div><div class="kicker">DO SPORTS &nbsp; / &nbsp; WEEKLY SCHEDULE</div>
+        <h1>주간 시간표</h1>
+        <p>수업을 선택한 뒤 체험이나 정규 수강 상담을 신청하세요.</p>
+      </div>
+      <div class="actions"><button id="retry" type="button" aria-label="새로고침">↻ 새로고침</button><small id="time"></small></div>
+    </div>
+    <div class="controls">
+      <div id="sports" role="group" aria-label="종목"></div>
+      <div id="days" role="group" aria-label="요일"></div>
+    </div>
+    <p id="alert" role="status" hidden></p>
+    <div class="summary"><h2 id="heading">수업 조회 중</h2><small>매주 반복되는 정규 일정</small></div>
+    <div id="board" aria-labelledby="heading"></div>
+    <footer>수업은 상담 후 확정됩니다. &nbsp; <a href="tel:024253278">02-425-3278</a> &nbsp;·&nbsp; <a target="_top" href="/contact">상담 문의</a></footer>
+  </main>
+  <dialog id="sheet" aria-labelledby="title">
+    <div class="bar"><span id="subject"></span><button type="button" id="close" aria-label="닫기">×</button></div>
+    <div class="detail">
+      <h2 id="title"></h2><p id="where"></p><div id="tag"></div>
+      <p id="result" role="status"></p>
+      <form id="apply">
+        <div id="modes" role="group" aria-label="신청 구분">
+          <button type="button" data-mode="trial">체험 신청</button><button type="button" data-mode="regular">정규 수강 신청</button>
+        </div>
+        <input type="hidden" name="form-name" value="consult">
+        <label hidden>이 칸은 비워두세요<input name="bot-field" tabindex="-1" autocomplete="off"></label>
+        <label>보호자 또는 성인 신청자 이름<input name="이름" required maxlength="40" autocomplete="name" placeholder="이름"></label>
+        <label>연락처<input name="연락처" required minlength="3" maxlength="50" autocomplete="tel" placeholder="휴대폰 번호 또는 카카오톡 ID"></label>
+        <label>문의 사항 <small>선택</small><textarea rows="2" name="메모" maxlength="350" placeholder="궁금한 점이 있으면 적어 주세요."></textarea></label>
+        <label class="check"><input type="checkbox" required name="개인정보동의" value="동의함">개인정보 수집·이용 동의 (필수)</label>
+        <small>이름, 연락처, 희망 프로그램과 문의 내용을 상담·답변에 사용하고 상담 완료 후 1년 보관 후 파기합니다. 동의 철회 시 즉시 파기합니다. 거부 시 온라인 접수가 어렵습니다. <a href="/privacy/" target="_blank" rel="noopener">자세히</a></small>
+        <button class="send" type="submit" id="send">신청하기</button>
+      </form>
+      <a class="contact" href="tel:024253278">전화 상담 &nbsp; 02-425-3278</a>
+    </div>
+  </dialog>
+</body>
+</html>

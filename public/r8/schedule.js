@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const sports = {all:'전체',basketball:'농구',soccer:'축구',kids:'키즈'};
+const sports = {all:'전체',basketball:'농구',soccer:'축구',kids:'키즈',vacant:'빈자리'};
 const programs = {basketball:'농구교실',soccer:'축구교실',kids:'키즈스포츠'};
 const statuses = {open:'참여 가능',soon:'마감 임박 · 상담',wait:'대기 접수',consult:'상담 필요',closed:'마감'};
 const params = new URLSearchParams(location.search);
@@ -32,7 +32,8 @@ controls('sports',sports,sport,v=>sport=v);
 controls('days',Object.fromEntries(['전체',...days].map(d=>[d,d])),day,v=>day=v);
 function render(){
   const board=$('board');
-  const list=(data?.lessons||[]).filter(l=>(sport==='all'||sport===l.category)&&(day==='전체'||day===l.day))
+  const list=(data?.lessons||[]).filter(l=>(sport==='all'||sport===l.category||
+    (sport==='vacant'&&!data.stale&&l.vacant&&l.registrationStatus==='open'))&&(day==='전체'||day===l.day))
     .sort((a,b)=>a.startTime.localeCompare(b.startTime)||a.place.localeCompare(b.place,'ko')||a.id.localeCompare(b.id));
   $('heading').textContent=sports[sport]+' 수업 · '+list.length+'개';
   $('time').textContent=data?.checkedAt ? format(data.checkedAt)+' 확인' : '';

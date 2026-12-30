@@ -1,19 +1,19 @@
-'use strict';
+import { DAYS as days, STATUS, hours, lessonWish, normalizeSchedule, readSchedule, stillListed } from '../lessons.js';
+const cacheKey='do-verified-schedule-v1';
 const $ = id => document.getElementById(id);
-const sports = {all:'전체',basketball:'농구',soccer:'축구',kids:'키즈',vacant:'빈자리'};
-const programs = {basketball:'농구교실',soccer:'축구교실',kids:'키즈스포츠'};
-const statuses = {open:'참여 가능',soon:'마감 임박 · 상담',wait:'대기 접수',consult:'상담 필요',closed:'마감'};
+const sports = {all:'전체',basketball:'DO basketball',soccer:'STOPIA FC',vacant:'빈자리'};
+const programs = {basketball:'농구교실',soccer:'축구교실'};
 const params = new URLSearchParams(location.search);
-const days = [...'월화수목금토일'];
+if (params.has('mode')) {
+  params.delete('mode');
+  history.replaceState(null,'',location.pathname + (params.size ? '?' + params : '') + location.hash);
+}
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hours = l => l.startTime+'–'+l.endTime;
 const format = t => new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 let sport = Object.hasOwn(sports,params.get('sport')) ? params.get('sport') : 'all';
 let day = days.includes(params.get('day')) ? params.get('day') : '전체';
-let mode = params.get('mode') === 'regular' ? 'regular' : 'trial';
 let wanted = params.get('lesson'), data, active, loading=false, sending=false, received=false;
-const key = 'do-verified-schedule-v1';
-const label = l => l.vacant && l.registrationStatus==='open' ? '빈자리 · 신청 가능' : statuses[l.registrationStatus];
+const label = l => STATUS[l.registrationStatus].label;
 const tag = l => '<span class="tag '+l.registrationStatus+'">'+esc(label(l))+'</span>';
 function controls(id,options,current,handler) {
   const el=$(id);
@@ -56,11 +56,6 @@ function render(){
         (offline?'<span class="tag">확인 중</span>':tag(l))+'</button>').join('')+'</div></section>';
   }).join('');
 }
-function updateMode(){
-  for(const b of $('modes').children) b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  const suffix=active?.registrationStatus==='wait'?' 대기 신청':active?.registrationStatus==='open'?' 신청':' 상담 신청';
-  $('send').textContent=(mode==='trial'?'체험':'정규 수강')+suffix;
-}
 function message(t){$('result').textContent=t}
 function show(id){
   const l=data?.lessons.find(l=>l.id===id);
@@ -71,27 +66,21 @@ function show(id){
   $('title').textContent=l.name+' · '+l.grade;
   $('where').textContent=l.place;
   $('tag').innerHTML=data.stale?'':tag(l);
-  $('apply').hidden=data.stale||l.registrationStatus==='closed';
-  message(data.stale?'최신 정보 확인 후 신청해 주세요.':l.registrationStatus==='closed'?'이 반은 현재 모집이 마감되었습니다.':
-    l.registrationStatus==='wait'?'대기 신청 후 자리가 생기면 안내드립니다.':'신청 후 학원에서 수업 가능 여부와 일정을 안내합니다.');
-  updateMode();$('sheet').showModal();$('sheet').scrollTop=0;
+  $('apply').hidden=data.stale;
+  message(data.stale?'최신 정보 확인 후 신청해 주세요.':l.registrationStatus==='closed'?'이 수업은 마감되어 상담만 가능합니다.':
+    l.registrationStatus==='wait'?'대기 가능 여부를 안내해 드립니다.':'신청 후 학원에서 수업 가능 여부와 일정을 안내합니다.');
+  $('send').textContent=STATUS[l.registrationStatus].trial?'체험 신청':STATUS[l.registrationStatus].action;
+  const tel=document.querySelector('[data-contact="'+l.category+'"]').getAttribute('href');
+  const link=$('sheet').querySelector('.contact');
+  link.href=tel;
+  link.textContent='전화 상담 · '+tel.slice(4);
+  $('sheet').dataset.sport=l.category;
+  $('sheet').showModal();$('sheet').scrollTop=0;
 }
 $('board').onclick=e=>{const b=e.target.closest('[data-id]');if(b) show(b.dataset.id)};
-$('modes').onclick=e=>{if(e.target.dataset.mode&&!sending){mode=e.target.dataset.mode;updateMode()}};
 $('close').onclick=()=>{if(!sending)$('sheet').close()};
 $('sheet').oncancel=e=>{if(sending)e.preventDefault()};
 $('sheet').onclose=()=>{$('apply').reset();active=null;received=false};
-async function read(){
-  const res=await fetch('/api/public-schedule',{cache:'no-store',signal:AbortSignal.timeout(12000)});
-  if(!res.ok) throw Error();
-  const d=await res.json();
-  if(!Array.isArray(d.lessons)||!d.checkedAt||!d.sourceAt) throw Error();
-  if(!d.stale) try{localStorage.setItem(key,JSON.stringify(d))}catch{}
-  return d;
-}
-function unchanged(next){
-  return next&&!next.stale&&active&&next.lessons.some(l=>l.id===active.id&&JSON.stringify(l)===JSON.stringify(active));
-}
 function hold(){
   $('apply').hidden=true;
   $('tag').textContent='';
@@ -101,11 +90,14 @@ async function refresh(){
   if(loading||sending)return;
   loading=true;$('retry').disabled=true;
   const before=data;
-  try{data=await read()}catch{
-    try{data=data||JSON.parse(localStorage.getItem(key))}catch{}
+  try{
+    data=await readSchedule();
+    if (!data.stale) try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch {}
+  }catch{
+    if (!data) try { data=normalizeSchedule(JSON.parse(localStorage.getItem(cacheKey))); } catch {}
     if(data)data={...data,stale:true};
   }finally{loading=false;$('retry').disabled=false}
-  if(active&&!received&&!unchanged(data))hold();
+  if(active&&!received&&!stillListed(data,active))hold();
   if(!before||!data||before.stale!==data.stale||JSON.stringify(before.lessons)!==JSON.stringify(data.lessons))render();
   else $('time').textContent=format(data.checkedAt)+' 확인';
   if(wanted&&data&&!data.stale){const id=wanted;wanted=null;show(id)}
@@ -120,11 +112,13 @@ $('apply').onsubmit=async e=>{
   sending=true;$('send').disabled=true;$('close').disabled=true;
   let attempted=false;
   try {
-    const next=await read();
-    if(!unchanged(next)){data=next;render();hold();return}
+    const next=await readSchedule();
+    if(!stillListed(next,active)){data=next;render();hold();return}
     const l=active;
     const detail=['['+$('send').textContent+']',sports[l.category],l.day+'요일',hours(l),l.name,l.grade,l.place,'('+l.id+')'].join(' ');
     body.set('관심프로그램',programs[l.category]);
+    body.set('희망일정',lessonWish(l));
+    body.set('신청유형',$('send').textContent);
     body.set('상담내용',detail+'\n'+body.get('메모').trim());
     body.delete('메모');
     attempted=true;

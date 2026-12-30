@@ -303,6 +303,7 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
   .cal-wide{display:none}
   .cal-short{display:inline}
 }
+@media(min-width:340px) and (max-width:600px){.cal-tag{padding-inline:2px}}
 @container(max-width:440px){
   .cal-nav{gap:2px}
   .cal-nav button{width:44px;border:0}
@@ -685,10 +686,11 @@ br.dk{display:none}
 .crest img{position:absolute;display:block;max-width:none;width:160.714286%;height:auto;left:-30.357143%;top:-5.241935%}
 .sign-caption{
   position:absolute;inset:79% 12% auto;height:15%;display:flex;align-items:center;justify-content:center;gap:6%;
-  color:#f4d29a;font:750 5.15cqw/1.22 var(--sans);letter-spacing:.83em;white-space:nowrap;
+  color:#f4d29a;font:750 5.15cqw/1.22 var(--sans);--tracking:.83em;letter-spacing:var(--tracking);white-space:nowrap;
   text-shadow:0 .4cqw .55cqw #0009
 }
-.sign-caption b{font-weight:inherit;margin-right:-.83em}
+/* Balance the final letter spacing without moving the rules beside JAMSIL. */
+.sign-caption b{font-weight:inherit;padding-inline-start:var(--tracking);margin-inline:calc(-1 * var(--tracking))}
 .sign-caption::before,.sign-caption::after{content:"";width:15%;height:max(1px,.48cqw);background:var(--gold);box-shadow:0 .35cqw .35cqw #0007}
 .partner-sign{
   grid-column:1/-1;margin:8px 0 0;display:grid;place-items:center;

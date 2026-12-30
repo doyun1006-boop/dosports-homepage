@@ -271,7 +271,7 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
 .cal-key [data-kind=cross-month]:before{background:var(--cal-bg);border:1px solid var(--cal-accent);border-radius:2px}
 .cal-day b[data-kind=cross-month]{color:var(--cal-bg)}
 .cal-other-dates,.cal-shift{background:var(--cal-tint);color:var(--cal-ink);font-weight:700}
-.cal-other-dates{margin-top:10px;padding:8px 12px;border-left:4px solid var(--cal-accent);border-radius:6px;font-size:14px;text-wrap:pretty}
+.cal-other-dates{margin-top:10px;padding:8px 12px;border-left:4px solid var(--cal-accent);border-radius:6px;font-size:14px;white-space:pre-line;text-wrap:balance}
 .cal-shift{display:inline-block;padding:1px 5px;border-radius:5px}
 .calendar [data-kind=special]{--cal-bg:#e3f1e8;--cal-ink:#1b5a38}
 .cal-tag{border-radius:5px;padding:2px;background:var(--cal-bg);color:var(--cal-ink);font-weight:720;font-size:13px;letter-spacing:-.035em;word-break:keep-all;text-wrap:balance}
@@ -338,6 +338,7 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
   .cal-key span:before{width:6px;height:6px}
 }
 @container(max-width:365px){
+  .cal-grid .cal-tag[data-kind=cross-month]{font-size:12px;letter-spacing:0}
   .cal-head{display:grid;justify-items:center;justify-content:center}
   .cal-nav{gap:8px}
 }

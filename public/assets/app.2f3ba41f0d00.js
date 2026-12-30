@@ -1,3 +1,6 @@
+import { DAYS, hours, lessonWish, readSchedule, stillListed } from '../lessons.js';
+import { createSchedule, gradesOf, bandOf, lessonStatus } from '../schedule.js';
+
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7,11 +10,8 @@ const params = new URLSearchParams(location.search);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nw = s => `<span class="nw">${s}</span>`;
 const P = {
-  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  sport:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   apply:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
   chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -30,7 +30,7 @@ const S = {
   basketball:{
     key:'basketball', name:'DO basketball', local:'농구교실', word:['DO','basketball'], short:'농구',
     tag:'즐겁게 시작하는 DO 농구부터, 개인 기술을 다듬는 심화·대표반까지.',
-    map:'https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%82%BC%EC%A0%84%EB%A1%9C%2072-1', tileLine:['전용 농구코트','스킬 트레이닝 · 심화·대표반'],
+    map:'https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%82%BC%EC%A0%84%EB%A1%9C%2072-1', highlight:'스킬 트레이닝 · 심화·대표반',
     addr:'서울 송파구 삼전로 72-1', addrSub:'대치해법수학 건물', facility:'실내 전용 코트',
     photo:'/assets/facility-basketball.webp', photoAlt:'농구교실 실내 전용 코트',
     tel:'02-425-3278', telHref:'tel:02-425-3278', kakao:'https://pf.kakao.com/_rxjYLb/chat',
@@ -38,7 +38,7 @@ const S = {
     process:[
       ['DO','취미','공과 친해지고 게임을 즐기는 흥미 중심 수업'],
       ['DEVELOP','성장','드리블·패스·슈팅 기본기 + 기초체력 + 5:5 팀플레이'],
-      ['OVERCOME','심화·대표','개인 기술을 집중적으로 다듬는 심화 수업과 대표팀 과정'],
+      ['OVERCOME','심화·대표','개인 기술을 집중적으로 다듬는 심화 수업과 대표반 과정'],
     ],
     faq:[
       ['대회에도 나가나요?','제7회 송파구청장배 농구대회에 U9~U12 여러 팀이 출전했습니다.'],
@@ -48,17 +48,18 @@ const S = {
   },
   soccer:{
     key:'soccer', name:'STOPIA FC', local:'축구교실', word:['STOPIA','FC'], short:'축구',
-    tag:'기초를 탄탄히 다지는 DO 축구부터, STOPIA FC 심화·대표반까지 원스톱 성장.',
-    map:'https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%84%9D%EC%B4%8C%ED%98%B8%EC%88%98%EB%A1%9C%2092', tileLine:['100평 규모 실내 구장','스토피아 FC 커리큘럼 제휴'],
+    tag:'취미(기초)부터 성장·심화·대표반까지, 전 과정을 STOPIA FC 커리큘럼으로 배웁니다.',
+    map:'https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%84%9D%EC%B4%8C%ED%98%B8%EC%88%98%EB%A1%9C%2092', highlight:'연령·수준별 수업',
     addr:'서울 송파구 석촌호수로 92', addrSub:'KB국민은행 · 필즈더클래스 건물', facility:'실내 인조잔디 100평',
     photo:'/assets/facility-soccer.webp', photoAlt:'STOPIA FC 실내 인조잔디 구장',
     tel:'02-420-3278', telHref:'tel:02-420-3278',
     process:[
-      ['DO','취미','축구가 가장 기다려지는 시간이 되는 재미 중심 수업'],
-      ['DEVELOP','성장','볼 터치·패스·드리블 기본기 + 기초체력 + 팀플레이'],
-      ['OVERCOME','심화·대표 · DO × STOPIA FC','STOPIA FC 커리큘럼을 결합한 전술 심화 훈련 및 대표팀·대회 출전 과정'],
+      ['DO','취미·기초','공과 친해지고 놀이와 미니 게임으로 축구의 기본 동작을 배웁니다.'],
+      ['DEVELOP','성장','볼 터치·패스·드리블을 연습하고 팀플레이를 익힙니다.'],
+      ['OVERCOME','심화·대표반','경기 상황에 맞는 전술을 연습하고 대회 출전을 준비합니다.'],
     ],
     faq:[
+      ['축구를 처음 배워도 STOPIA FC 수업을 들을 수 있나요?','네. 취미(기초)부터 성장·심화·대표반까지 전 과정을 STOPIA FC 커리큘럼으로 운영합니다. 처음 시작하는 아이는 연령과 수준에 맞는 기초반에서 배울 수 있습니다.'],
       ['어디에서 수업하나요?','석촌호수로 92 실내 인조잔디 100평 구장에서 수업합니다.'],
       ['문의 연락처가 농구교실과 다른가요?','네. 축구교실은 02-420-3278로 전화해 주세요.'],
     ],
@@ -87,9 +88,8 @@ const wordHTML = k => `${esc(S[k].word[0])} <em>${esc(S[k].word[1])}</em>`;
 const sShort = k => S[k].short;
 const localName = s => s.local || s.name;
 const pickName = s => `${s.short} · <strong class="nw">${s.name}</strong>`;
-const NAV = [['home','홈'],['sport','종목'],['apply','신청'],['schedule','시간표'],['news','소식']];
 const FEES_2027 = `<p class="fee-note">${ic('info')}<span>2027년 교육비 조정 예정 · 신규 1월·기존 4월 적용 · 교육비는 상담 때 안내합니다. <a href="#news">자세히</a></span></p>`;
-const WINTER_BUS = '특강 차량은 주 2회 이상 신청 시 배정 · 겨울방학 특강 전용 기준';
+const WINTER_BUS = '특강 차량은 주 2회 이상 신청 시 배정 · 26-27 겨울방학특강 전용 기준';
 const FLOWS = {
   trial: {t:'체험·상담 신청', g:'new', i:'star', d:'체험수업과 반 배정 상담을 한 번에'},
   membership: {t:'유소년 신규회원가입서', g:'new', i:'apply', d:'상담 후 등록하는 아이의 가입 정보와 희망 수업', badge:'상담 후 작성'},
@@ -111,12 +111,6 @@ function kakaoBtn(k, cls='btn btn-ghost', label='카톡', short=false){
   if (s.kakao) return `<a class="${cls}" href="${s.kakao}" target="_blank" rel="noopener" aria-label="${esc(s.name)} 카톡 상담">${ic('chat')}<span>${esc(label)}</span></a>`;
   return '';
 }
-const navHref = v => '#' + (v === 'sport' ? 'sport/' + st.sport : v);
-function renderNav(){
-  $('.rail .navlinks').innerHTML = NAV.map(([v,l]) => `<a href="${navHref(v)}" data-nav="${v}">${ic(v)}<span>${l}</span></a>`).join('');
-  $('.tabbar').innerHTML = NAV.map(([v,l]) => `<a href="${navHref(v)}" data-nav="${v}"><span class="ti">${ic(v)}</span><span>${l}</span></a>`).join('');
-  $('.rail-sports').innerHTML = '<p>종목 바로가기</p>' + ORDER.map(k => `<button type="button" data-sport="${k}" data-go="${k}"><i></i>${pickName(S[k])}</button>`).join('');
-}
 function markNav(){
   $$('[data-nav]').forEach(a => {
     a.dataset.nav === st.view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current');
@@ -124,98 +118,7 @@ function markNav(){
   });
   $$('.rail-sports button').forEach(b => st.view==='sport' && b.dataset.go===st.sport ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
 }
-function renderRailContact(){
-  const el = $('.rail-contact');
-  if (st.view === 'sport' || !st.seen){
-    el.className = 'rail-contact neutral'; el.removeAttribute('data-sport');
-    el.innerHTML = `<small>${st.view === 'sport' ? '다른 종목 연락처' : '종목별 연락처'}</small><b>종목별 담당자에게 문의하세요</b>
-      <ul class="rc-list">${ORDER.map(k=>`<li data-sport="${k}"><i></i>${esc(localName(S[k]))}</li>`).join('')}</ul>
-      <button type="button" class="btn btn-ink" data-open="contact">${ic('chat')}종목별 연락처 보기</button>`;
-    return;
-  }
-  const k = st.sport, s = S[k];
-  el.className = 'rail-contact'; el.dataset.sport = k;
-  el.innerHTML = `<small>최근 본 종목 담당</small><b>${esc(s.name)}</b>
-    <span class="tel">${telLink(k)}</span>
-    ${telBtn(k,'btn btn-ink','전화 걸기')}${kakaoBtn(k,'btn btn-ghost','카톡 상담')}
-    <button type="button" class="btn btn-ghost" data-open="contact">다른 종목 연락처</button>`;
-}
-const growth = [
-  ['01.','DO','즐기다','취미 과정','처음 공을 잡는 아이도 부담 없이 빠져드는 재밌는 수업 방식. 놀이와 게임, 작은 성공 경험을 통해 스포츠를 평생의 즐거움으로 만듭니다.'],
-  ['02.','DEVELOP','성장하다','정규·성장 과정','기본기 · 기초체력 · 팀플레이 3가지 축으로 탄탄하게 성장하는 핵심 과정. 정확한 자세와 협동심을 익히며 진짜 경기력을 키웁니다.'],
-  ['03.','OVERCOME','넘어서다','심화·대표 과정','농구는 개인 기술을 다듬고, 축구는 STOPIA FC 커리큘럼으로 전술을 익힙니다. 대표팀과 대회에서 실력을 발휘하는 단계입니다.']
-];
-const milestones = ['흥미 중심 · 스포츠 첫 경험','기본기 · 체력 · 팀플레이','심화 · 대표 · 실전 무대'];
-const parents = [
-  ['스토피아 FC와는 어떤 수업을 함께하나요?', '축구교실의 DO(취미)와 DEVELOP(성장)은 디오스포츠 자체 프로그램입니다. OVERCOME(심화·대표) 단계에서 STOPIA FC 커리큘럼으로 전술을 익히고 대회를 준비합니다.'],
-  ['대표반 생각이 없어도 계속 다닐 수 있나요?', '물론입니다. DO와 DEVELOP 과정만으로도 기본기·기초체력·팀플레이를 충분히 즐기며 꾸준히 다닐 수 있습니다. 심화·대표반 도전은 아이의 흥미와 가정의 선택에 따라 결정됩니다.'],
-  ['처음 시작하는 아이는 어느 단계로 들어가나요?', '처음 스포츠를 접하는 아이는 DO(취미) 과정에서 즐겁게 적응한 뒤 DEVELOP(성장)으로 이어가는 것을 추천합니다. 기존 경험이 있다면 체험 수업 후 아이 수준에 맞는 반을 안내해 드립니다.'],
-  ['체험·상담 신청과 셔틀 문의는 어디로 하나요?', '체험과 상담은 신청 센터에서 한 번에 신청할 수 있어요. 농구 차량 신청은 ‘다니고 있어요’에서 가능합니다. 전화는 농구 02-425-3278, 축구 02-420-3278입니다.']
-];
-const keepBrands = text => esc(text).replace(/02-\d{3,4}-\d{4}|DO SPORTS|DO basketball|STOPIA FC|스토피아 FC|DO × [A-Z ]+/g, nw);
-const diagram = `<a class="ascent" href="#home/programs" aria-label="3단계 성장 프로그램 자세히 보기" aria-describedby="step-path">
-  <svg class="rise" viewBox="0 0 450 250" fill="none" preserveAspectRatio="none" aria-hidden="true">
-    <g stroke="#dc6110" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M14 108 82 91 221 56 360 21 404 10m-12-4 12 4-8 9"/>
-      <g fill="#fffcf6"><circle cx="82" cy="91" r="4"/><circle cx="221" cy="56" r="4"/><circle cx="360" cy="21" r="4"/></g>
-    </g>
-  </svg>
-  <span class="terraces" id="step-path">${growth.map(([n,title])=>`
-    <span class="terrace">
-      <span class="phase"><i>${n.slice(0,2)}</i> <b>${title}</b></span>
-    </span>`).join('')}
-  </span>
-</a>`;
-function renderHome(){
-  $('#view-home').innerHTML = `
-  <header class="club">
-    <div class="club-copy">
-      <h1 id="h-home"><span>즐기다.</span> <span>성장하다.</span> <span>넘어서다<em>.</em></span></h1>
-      <div class="club-actions">
-        <a href="#home/programs" class="btn btn-ink">프로그램 보기 ${ic('arrow')}</a>
-        <button type="button" class="btn" data-flow="trial">${FLOWS.trial.t} ${ic('arrow')}</button>
-      </div>
-    </div>
-    ${diagram}
-  </header>
-  <div class="section-title choose"><h2 class="h2">종목 선택</h2><a class="family-link" href="#home/parents">학부모 FAQ ${ic('arrow')}</a></div>
-  <div class="tiles">
-    ${ORDER.map(k => { const s = S[k]; return `
-      <button type="button" class="tile" data-sport="${k}" data-go="${k}" aria-label="${s.local} ${esc(s.name)} 자세히 보기 · ${esc(s.tileLine.join(' · '))}${k==='soccer'?' · 심화·대표 과정 제휴 DO × STOPIA FC':''}">
-        <span class="tw" aria-hidden="true">${esc(s.name)}</span>
-        ${teamMark(k)}
-        <span class="tinfo"><span class="tk">${esc(localName(s))}<span class="go" aria-hidden="true">${ic('arrow')}</span></span><span class="ts">${s.tileLine.map(line=>`<span>${esc(line)}</span>`).join(" ")}</span></span>
-      </button>`; }).join('')}
-  </div>
-  <section id="programs" class="programs" aria-labelledby="why">
-    <div class="program-head">
-      <div><p class="motto">Why DO SPORTS</p>
-        <h2 tabindex="-1" id="why"><span>아이의 성장에 맞춰,</span> <span>자연스럽게 다음 단계로</span></h2>
-      </div>
-      <div class="jump" role="group" aria-label="종목 선택">${ORDER.map(k=>`<button type="button" data-go="${k}" data-sport="${k}" aria-label="${sShort(k)}"><i></i>${S[k].short}${ic('arrow')}</button>`).join('')}</div>
-    </div>
-    <ol class="growth">${growth.map(([n,title,verb,level,desc],i)=>`<li>
-      <h3><b><span>${n}</span> ${title}</b> <strong>— ${verb} <span class="nw">(${level})</span></strong></h3>
-      <p><b class="milestone">${milestones[i]}</b>${keepBrands(desc)}</p></li>`).join('')}
-    </ol>
-  </section>
-  <section class="parents" id="parents" aria-labelledby="parent-title">
-    <h2 tabindex="-1" id="parent-title">학부모 FAQ</h2>
-    ${parents.map(([q,a],i)=>`<details ${i===0?'open':''}>
-      <summary><span><b>Q.</b> ${keepBrands(q)}</span></summary>
-      <p><b>A.</b> ${keepBrands(a).replace(telText('basketball'),()=>telLink('basketball')).replace(telText('soccer'),()=>telLink('soccer'))}</p>
-      ${i===3 ? `<button type="button" class="btn btn-ink" data-open="contact">${ic('chat')} 종목별 연락처</button>` : ''}
-    </details>`).join('')}
-  </section>
-  <div class="section-title"><h2 class="h2">바로가기</h2><small>QUICK</small></div>
-  <div class="shortcuts">
-    <button type="button" class="sc hot" data-flow="trial"><span class="ic">${ic('star')}</span><span>${FLOWS.trial.t}<small>처음이라면 여기부터</small></span></button>
-    <a class="sc" href="${FORMS.membership()}" target="_blank" rel="noopener"><span class="ic">${ic('apply')}</span><span><span class="member-title">${FLOWS.membership.t}</span><small>상담 후 등록할 때</small></span></a>
-    <a class="sc" href="#schedule"><span class="ic">${ic('schedule')}</span><span>시간표<small>실시간 모집 현황</small></span></a>
-    <button type="button" class="sc" data-open="contact"><span class="ic">${ic('chat')}</span><span>전화·카톡<small>종목별 연락처</small></span></button>
-  </div>
-  <div class="home-news"><a class="ticker" href="#news"><span class="new">모집중</span><span class="t">겨울방학 특강 · 회당 ${nw('60분 3만원')} / ${nw('80분 4만원')}</span>${ic('arrow')}</a></div>`;
-}
+const keepBrands = text => esc(text).replace(/02-\d{3,4}-\d{4}|DO SPORTS|DO basketball|STOPIA FC|DO × [A-Z ]+/g, nw);
 const secFor = k => [['s-about','위치·시설'],['s-course','과정·요금'],...(S[k].bus?[['s-bus','차량']]:[]),['s-faq','FAQ']];
 function feeBlock(k){
   if (!S[k].fees) return `
@@ -236,7 +139,7 @@ function feeBlock(k){
         <p class="fee-note">${ic('info')}<span>DO 수업 주 2회 이상 + 3개월 선납 시 10% 추가 할인 · 3개월 선납 시 차량비 면제</span></p>
         <p class="fee-note">${ic("info")}<span>기존 회원은 2027년 4월부터 교육비가 조정됩니다. <a href="#news">자세히</a></span></p>
       </section>
-      <section class="blk wide" aria-labelledby="b-winter"><p class="lbl">겨울방학특강 · 모집중</p><h3 id="b-winter">26-27 특강 수강료</h3><dl class="fees">
+      <section class="blk wide" aria-labelledby="b-winter"><p class="lbl">26-27 겨울방학특강 · 모집중</p><h3 id="b-winter">특강 수강료</h3><dl class="fees">
           <div><dt><b>특강 · 60분</b><small>회당</small></dt><dd><span class="num">30,000</span><small>원</small></dd></div>
           <div><dt><b>특강 · 80분</b><small>회당</small></dt><dd><span class="num">40,000</span><small>원</small></dd></div>
         </dl>
@@ -264,9 +167,8 @@ function renderSport(){
   v.dataset.sport = k;
   v.setAttribute('aria-labelledby','h-sport');
   const steps =
-    `<ol class="course-list">${s.process.map(([stage,level,desc],i)=>`<li>
-          <div><h4><b>${stage}</b> <span>(${level.replace(/DO × .+/, nw)})</span></h4> <p>— ${keepBrands(desc)}</p></div>
-          ${i===2 && fc ? partnerMark : ''}
+    `<ol class="course-list">${s.process.map(([stage,level,desc])=>`<li>
+          <div><h4><b>${stage}</b> <span>(${esc(level)})</span></h4> <p>${keepBrands(desc)}</p></div>
         </li>`).join('')}</ol>`;
   v.innerHTML = `
   <header class="hero team-hero" data-sport="${k}">
@@ -280,7 +182,7 @@ function renderSport(){
         <p class="kname">${esc(localName(s))}</p>
       </div>
       <p class="tag">${keepBrands(s.tag)}</p>
-      <div class="quick-facts"><span>${esc(s.facility)}</span><span>${esc(s.tileLine[1])}</span></div>
+      <div class="quick-facts"><span>${esc(s.facility)}</span><span>${esc(s.highlight)}</span></div>
     </div>
   </header>
   <nav class="secnav" aria-label="종목 정보 바로가기">${secFor(k).map(([id,l],i)=>`<a href="#sport/${k}/${id}" data-sec="${id}" ${i===0?'aria-current="true"':''}>${l}</a>`).join('')}</nav>
@@ -301,6 +203,7 @@ function renderSport(){
       <section class="blk wide" id="s-course" aria-labelledby="b-proc">
         <p class="lbl">성장 과정</p>
         <h3 id="b-proc">${esc(s.name)} 단계별 과정</h3>
+        ${fc ? partnerMark : ''}
         ${steps}
       </section>
       ${feeBlock(k)}
@@ -370,7 +273,7 @@ function setApplySport(k){
   if (!ORDER.includes(k)) return returnHome();
   st.sport=k; st.seen=true; document.body.dataset.sport=k;
   history.replaceState({sport:k},'', location.href);
-  markNav(); renderRailContact(); renderApply();
+  markNav(); renderApply();
   $(`[data-appsport="${k}"]`).focus({preventScroll:true});
 }
 function renderApply(){
@@ -394,22 +297,51 @@ function renderApply(){
   </div>
   `;
 }
-const DAYS=[..."월화수목금토일"];
-const scheduleURL="https://dosportstt.netlify.app/";
-function renderSchedule(){
- const host=$('#view-schedule');
- if (host.querySelector('iframe')) return;
- host.innerHTML=`<div class="page-head"><p class="eyebrow rule">SCHEDULE</p>
- <h1 class="h1" id="h-schedule">실시간 시간표</h1>
- <p class="lead">수업 시간과 모집 현황을 확인하세요. 등록은 상담 후 확정됩니다.</p>
- <div class="row-btns"><a class="btn btn-ghost" href="${scheduleURL}" target="_blank" rel="noopener">새 탭에서 크게 보기 ↗</a>
- <button type="button" class="btn btn-ink" data-flow="trial">체험·상담 신청</button></div></div>
- <div class="tt-shell"><iframe class="tt-frame" title="DO SPORTS 실시간 시간표" data-src="${scheduleURL}"></iframe>
- <p class="tt-help">시간표가 보이지 않으면 <a href="${scheduleURL}" target="_blank" rel="noopener">새 탭에서 열어 주세요</a>.</p></div>`;
- const frame=host.querySelector('iframe');frame.src=frame.dataset.src;
+const schedule = createSchedule({
+  host: $('#view-schedule'), sports:S, esc,
+  isActive: () => st.view === 'schedule' && !isOpen(),
+  onSport(k) {
+    if (!ORDER.includes(k)) return;
+    st.sport = k; st.seen = true;
+    document.body.dataset.sport = k;
+    history.replaceState({sport:k}, '', location.href);
+    markNav(); schedule.enter(k);
+  },
+  onLesson: openLesson,
+});
+
+function openLesson(l) {
+  const status = lessonStatus(l), k = l.category;
+  sheetKind = {k:'lesson', sport:k, id:l.id};
+  const rows = [['요일',l.day+'요일'],['시간',hours(l)],['학년',l.grade],['장소',l.place]];
+  plainSheet(S[k].name,
+    `<div class="lesson-summary">
+       <span class="slot-status" data-status="${l.unconfirmed?'pending':l.registrationStatus}">${status.label}</span>
+       <h3>${esc(l.name)}</h3>
+     </div>
+     <dl class="sum">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+     <p class="sub">${status.trial ? '체험 일정은 상담 후 확정됩니다.' : '상담 후 수업 가능 여부를 안내해 드립니다.'}</p>`,
+    `<button type="button" class="btn btn-acc" data-lessonflow>${status.action} ${ic('arrow')}</button>`,k);
+  $('[data-lessonflow]').onclick = () => {
+    if (schedule.valid(l)) openFlow('trial', k, l);
+    else {
+      closeSheet();
+      toast('시간표가 변경됐어요. 수업을 다시 선택해 주세요.');
+      schedule.refresh(true);
+    }
+  };
+}
+
+function pickedLesson() {
+  const l = F.lesson;
+  return `<div class="picked-lesson">
+    <b>선택한 수업 · ${esc(l.day)}요일 ${hours(l)}</b>
+    <span>${esc(l.name)} · ${esc(l.grade)}</span>
+    ${F.step===2 ? `<button type="button" data-unlesson>${isLesson()?'다른 시간으로 신청':'수업 선택 해제'}</button>` : ''}
+  </div>`;
 }
 const PHOTOS=[["/assets/winter-2627-1-info.webp","26-27 겨울방학특강 1/5 모집 안내: 기간 1차 1.4~1.29, 2차 2.15~2.26, 종목 농구·축구·배드민턴, 60분 30,000원·80분 40,000원"],["/assets/winter-2627-2-schedule.webp","26-27 겨울방학특강 2/5 시간표: 농구·축구·배드민턴 시간대별 수업과 대상"],["/assets/winter-2627-3-guide.webp","26-27 겨울방학특강 3/5 교육비·팀수업·환불 안내"],["/assets/winter-2627-4-curriculum.webp","26-27 겨울방학특강 4/5 종목·레벨별 커리큘럼"],["/assets/winter-2627-5-apply.webp","26-27 겨울방학특강 5/5 신청 방법: dosportsclub.com 온라인 신청 후 상담·반 배정, 결제, 차량·수업 안내"],["/assets/class-2027-01-1-cover.webp","2027년 1월 수업 안내 1/2 표지"],["/assets/class-2027-01-2-calendar.webp","2027년 1월 수업 일정 2/2 요일별 수업 날짜 달력"],["/assets/tournament-songpa7-01.webp","제7회 송파구청장배 농구대회: 대회 첫날 경기 전, 상대 팀과 나란히 선 U12 친구들"],["/assets/tournament-songpa7-02.webp","제7회 송파구청장배 농구대회: 형광 조끼를 입고 줄을 맞춰 선 친구들"],["/assets/tournament-songpa7-03.webp","제7회 송파구청장배 농구대회: 경기 사이 코치님과 작전 회의"],["/assets/tournament-songpa7-04.webp","제7회 송파구청장배 농구대회: 상대 슛을 막으려 손을 높이 뻗은 수비"],["/assets/tournament-songpa7-05.webp","제7회 송파구청장배 농구대회: 드리블로 수비를 뚫고 나가는 모습"],["/assets/tournament-songpa7-06.webp","제7회 송파구청장배 농구대회: 행운상을 받은 친구들"],["/assets/tournament-songpa7-07.webp","제7회 송파구청장배 농구대회: 둘째 날, 코치님과 손을 모아 힘을 내는 U9 친구들"],["/assets/tournament-songpa7-08.webp","제7회 송파구청장배 농구대회: 몸을 풀며 드리블 연습"],["/assets/tournament-songpa7-09.webp","제7회 송파구청장배 농구대회: U11 경기, 공을 지키며 다음 움직임을 살피는 모습"],["/assets/tournament-songpa7-10.webp","제7회 송파구청장배 농구대회: 메달을 걸고 대회 현수막 앞에서 단체 사진"],["/assets/tournament-songpa7-11.webp","제7회 송파구청장배 농구대회: U11 친구들도 메달을 들고 활짝"]];
-const photoGroups=[[0,5,"겨울방학특강"],[5,7,"1월 수업 안내"],[7,18,"대회 사진"]];
+const photoGroups=[[0,5,"26-27 겨울방학특강"],[5,7,"1월 수업 안내"],[7,18,"대회 사진"]];
 function newsGallery(g){
  const [start,end,title]=photoGroups[g];
  return `<div class="photos g${g}" role="group" aria-label="${title}">${PHOTOS.slice(start,end).map(([src,alt],i)=>`<button type="button" data-gallery="${start+i}" aria-label="${esc(alt)} 크게 보기"><img loading="lazy" src="${src.replace('.webp','-thumb.webp')}" alt=""><span>${i+1} / ${end-start}</span></button>`).join('')}</div>`;
@@ -454,18 +386,11 @@ function renderNews(){
           <li>1월 30일(토)·31일(일)은 2월 토·일요일반 보충 수업입니다(2월 설 연휴 대신).</li>
         </ul></details></section>
 <section class="card guide"><p class="eyebrow">GUIDE</p><h2 class="h2">이용 안내</h2><h3>3개월 선납 혜택</h3><p>DO 수업 주 2회 이상 + 3개월 선납 시 10% 추가 할인 · 농구교실 3개월 선납 시 차량비 면제</p><h3>결석 · 보강</h3><p>같은 종목의 다른 수업에 합류해 보강합니다. 농구는 <a href="${S.basketball.kakao}" target="_blank" rel="noopener">카카오톡</a>으로, 축구는 ${telLink("soccer")}로 연락해 주세요.</p><h3>반 배정 기준</h3><p>가능한 시간을 가장 먼저 보고, 그다음 실력과 나이를 고려해 맞는 반을 추천해 드려요.</p></section>
-    <section class="card" aria-labelledby="n-t">
+    <section class="card tournament" aria-labelledby="n-t">
       <p class="eyebrow">대회 · 농구교실</p>
       <h2 class="h2" id="n-t" style="margin-top:4px">제7회 송파구청장배 농구대회</h2>
       <p class="muted" style="margin-top:4px">U9~U12 여러 팀 출전 · 사진을 누르면 크게 볼 수 있어요</p>
     ${newsGallery(2)}<a class="post-link" href="https://blog.naver.com/do_sports/224503570528" target="_blank" rel="noopener">대회 이야기 읽기 ↗</a>
-    </section>
-    <section class="challenge" aria-labelledby="n-g">
-      <p class="eyebrow">MINI EVENT</p>
-      <p class="big" aria-hidden="true">43<sup>+</sup></p>
-      <h2 class="h2" id="n-g">민첩성 챌린지 게임</h2>
-      <p>30초 동안 43점 초과 시 선물 룰렛에 도전하세요.</p><p>겨울방학특강 신청자 대상 · 1인 1개</p><p>전단지와 당첨 화면 캡처를 가져오시면 선물을 드립니다.</p>
-      <a class="btn" href="/challenge/">${ic("bolt")}챌린지 도전하기</a>
     </section>
 <div class="social"><a class="btn btn-ghost" href="https://blog.naver.com/do_sports" target="_blank" rel="noopener">네이버 블로그 ↗</a><a class="btn btn-ghost" href="https://www.instagram.com/dosports.official" target="_blank" rel="noopener">인스타그램 ↗</a></div>
   </div>`;
@@ -495,12 +420,21 @@ function freshFlow(type,sport){
  Object.assign(F,{type,sport,step:1,child:{name:'',age:'',phone:''},purpose:'trial'});
  clearOptions();
 }
-function openFlow(type,preset){
+function openFlow(type,preset,lesson=null){
  const sport=preset||st.sport;
  if(sending||!ORDER.includes(sport)||!['trial','bus'].includes(type)||(type==='bus'&&!S[sport].bus))return;
  freshFlow(type,sport);
  F.defaulted=!preset&&!st.seen&&sport==='basketball';
- sheetKind={k:'flow',type,sport};
+ if (lesson && type==='trial' && lesson.category===sport) {
+   F.lesson=lesson;
+   const levels=gradesOf(lesson.grade);
+   if (levels.length===1) F.child.age=levels[0]==='성인'?'그 외':levels[0];
+   if (!lessonStatus(lesson).trial) {
+     F.purpose='talk';
+     F.subject=SUBJECTS(sport)[0];
+   }
+ }
+ sheetKind={k:'flow',type,sport,lessonId:F.lesson?.id};
  renderFlow();openSheet();$('.sh-body').scrollTop=0;focusStep();
 }
 function syncInput(){
@@ -520,7 +454,8 @@ function optionsStep(k){
  if(F.type==='bus')return `<h3>어디에서 탑승할까요?</h3><p class="sub">노선과 탑승 시간은 상담 후 확정됩니다.</p>
  <div class="grp"><b>정류장</b>${chipRow('정류장',STOPS,'opt')}</div>${days('이용 요일')}`;
  if(!isLesson())return `<h3>무엇이 궁금하세요?</h3><div class="grp"><b>문의 주제</b>${chipRow('문의 주제',SUBJECTS(k),'subject')}</div>${contactOptions(k)}`;
- return `<h3>언제가 좋을까요?</h3><p class="sub">수업은 상담 후 확정됩니다. <a target="_blank" rel="noopener" href="${scheduleURL}">실시간 시간표 보기 ↗</a></p>
+ if(F.lesson)return `<h3>선택한 수업을 확인해 주세요</h3><p class="sub">체험 일정은 상담 후 확정됩니다.</p>${contactOptions(k)}`;
+ return `<h3>언제가 좋을까요?</h3><p class="sub">수업은 상담 후 확정됩니다. <a target="_blank" rel="noopener" href="/schedule?sport=${k}">실시간 시간표 보기 ↗</a></p>
  ${days('희망 요일')}<div class="grp"><b>희망 시간대</b>${chipRow('희망 시간대',BANDS,'band')}</div>
  <button type="button" class="arrange" data-arrange aria-pressed="${F.arrange}"><i aria-hidden="true"></i>시간은 상담 시 조율</button>${contactOptions(k)}`;
 }
@@ -541,7 +476,12 @@ function restoreSheet(kind){
     if (!kind) return;
     if (kind.k === 'contact') openContact();
     else if (kind.k === 'photo') openPhoto(kind.i);
-    else if(kind.k==='flow')openFlow(kind.type,kind.sport);else history.replaceState({sport:st.sport},'',location.href);
+    else if (kind.k==='lesson') {
+      const lesson=schedule.find(kind.id);
+      if (lesson) openLesson(lesson);
+      else history.replaceState({sport:st.sport},'',location.href);
+    } else if(kind.k==='flow')openFlow(kind.type,kind.sport,schedule.find(kind.lessonId));
+    else history.replaceState({sport:st.sport},'',location.href);
   } finally { restoring = false; }
 }
 function hideSheet(){
@@ -551,6 +491,10 @@ function hideSheet(){
   const go = afterClose; afterClose = null;
   if (go) { if(location.hash===go) route(); else location.hash=go; return; }
   lastFocus?.focus?.({preventScroll:true});
+  if (st.view==='schedule') {
+    history.replaceState({sport:st.sport},'',location.href);
+    schedule.resume();
+  }
 }
 function closeSheet(go){
   if (!isOpen() || sending) return;
@@ -592,7 +536,7 @@ function validate(step){
       else if (!methods(F.sport).includes(F.method)) e.s3='연락 방법을 골라주세요.';
     }
     if (isLesson()){
-      if(!F.arrange&&(!F.days.length||!BANDS.includes(F.band)))e.s3='희망 요일과 시간대를 선택하거나 시간은 상담 시 조율을 선택해 주세요.';
+      if(!F.lesson&&!F.arrange&&(!F.days.length||!BANDS.includes(F.band)))e.s3='희망 요일과 시간대를 선택하거나 시간은 상담 시 조율을 선택해 주세요.';
     }
   }
   return e;
@@ -626,7 +570,9 @@ function renderFlow(){
   let html = '';
   if (F.step === 1){
     const inv = (n, id) => E[n] ? `aria-invalid="true" aria-describedby="${id}"` : '';
-    const purpose=F.type==="trial"?`<div class="grp intent"><b>신청 유형</b>${chipRow("신청 유형",PURPOSES,"intent")}</div>`:"";
+    const purpose=F.type!=='trial' ? '' : F.lesson && !lessonStatus(F.lesson).trial
+      ? `<p class="ctx">신청 유형 · ${lessonStatus(F.lesson).action}</p>`
+      : `<div class="grp intent"><b>신청 유형</b>${chipRow("신청 유형",PURPOSES,"intent")}</div>`;
     html=`<h3>함께할 아이를 알려주세요</h3><p class="sub">보호자께서 작성해 주세요. 확인 후 연락드릴게요.</p>${purpose}
       <div class="basic-info">
       <div class="field"><label for="f-name">아이 이름</label><input id="f-name" maxlength="40" aria-required="true" data-f="name" autocomplete="off" value="${esc(F.child.name)}" placeholder="예) 김디오" ${inv('name','e-name')}>${errP('e-name',E.name)}</div>
@@ -636,14 +582,14 @@ function renderFlow(){
    html=optionsStep(k)+ (E.s3?`<p tabindex="-1" id="e-s3" class="err" role="alert">${esc(E.s3)}</p>`:'');
  }else{
    const lead=leadBody(F,S[k].local);
-   const rows=[['신청 종목',S[k].name],['신청 유형',F.type==='bus'?'차량 신청':isLesson()?'체험수업':'상담만 받기'],['아이 이름',lead.get('이름')+' · '+lead.get('학년')],['보호자 연락처',lead.get('연락처')],[F.type==='bus'?'정류장·요일':isLesson()?'희망 일정':'문의 주제',lead.get('희망일정')],['연락 방법',lead.get('연락방법')]];
+   const rows=[['신청 종목',S[k].name],['신청 유형',F.type==='bus'?'차량 신청':isLesson()?'체험수업':'상담만 받기'],['아이 이름',lead.get('이름')+' · '+lead.get('학년')],['보호자 연락처',lead.get('연락처')],[F.type==='bus'?'정류장·요일':F.lesson?'선택한 수업':isLesson()?'희망 일정':'문의 주제',lead.get('희망일정')],['연락 방법',lead.get('연락방법')]];
    html=`<h3>신청 내용을 확인해 주세요</h3>
    <dl class="sum">${rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
    <label class="consent"><input type="checkbox" name="개인정보동의" value="동의함" data-consent required ${F.consent?'checked':''} aria-describedby="consent-info">
    <span>보호자이며, 개인정보 수집·이용에 동의합니다. <em>(필수)</em></span></label>
    <details class="consent-info" id="consent-info"><summary>수집·이용 내용 보기</summary>
    <p>만 14세 미만은 법정대리인이 직접 신청해 주세요.</p>
-   <p><b>수집 항목</b> 아이 이름, 학년, 보호자 연락처, 관심 종목, 신청 유형, 희망 요일·시간대, 문의 주제, 연락 방법과 통화 희망 시간, 차량 신청 시 정류장·이용 요일</p>
+   <p><b>수집 항목</b> 아이 이름, 학년, 보호자 연락처, 관심 종목, 신청 유형, 희망 요일·시간대 또는 선택한 수업, 문의 주제, 연락 방법과 통화 희망 시간, 차량 신청 시 정류장·이용 요일</p>
    <p><b>목적</b> 체험·수강 상담, 차량 배정 상담과 결과 안내</p>
    <p><b>보유 기간</b> 상담 완료 후 1년, 동의 철회 시 즉시 파기</p>
    <p><b>처리 위탁·국외 이전</b> Netlify, Inc.(미국)에 신청서 제출 시 입력 항목을 전송해 접수·보관합니다.</p>
@@ -652,7 +598,7 @@ function renderFlow(){
    <p class="hp" aria-hidden="true"><label>이 칸은 비워두세요<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
    <p tabindex="-1" data-send-status role="status" aria-live="polite"></p>`;
  }
- body.innerHTML=top+html+quickContact(k);
+ body.innerHTML=top+(F.lesson&&F.step<3?pickedLesson():'')+html+quickContact(k);
  foot.innerHTML=`<button type="button" class="btn btn-ghost" ${F.step===1?'data-close>닫기':'data-back>이전'}</button><button type="button" class="btn btn-acc" data-next>${F.step===3?'신청 보내기':'다음 단계'}${ic('arrow')}</button>`;
 }
 function chipRow(name, opts, kind){
@@ -667,7 +613,9 @@ let sending = false;
 function leadBody(F, sportName, hp = '') {
   const type = F.type === 'bus' ? LEAD_TYPES.bus
     : `${LEAD_TYPES.trial} · ${F.purpose === 'trial' ? '체험수업' : '상담'}`;
+  const picked = F.lesson ? lessonWish(F.lesson) : '';
   const wish = F.type === 'bus' ? `${F.opt} / ${F.days.join('·')}`
+    : picked ? [F.subject,picked].filter(Boolean).join(' / ')
     : F.purpose !== 'trial' ? (F.subject || '')
     : F.arrange ? '시간은 상담 시 조율' : `${F.days.join('·')} / ${F.band || '시간대 무관'}`;
   const method = [F.method || '전화', F.callTime].filter(Boolean).join(' · ');
@@ -675,7 +623,7 @@ function leadBody(F, sportName, hp = '') {
   return new URLSearchParams({
     'form-name': LEAD_FORM, 'bot-field': hp,
     '이름': name, '연락처': phone, '관심프로그램': sportName,
-    '상담내용': [`[${type}]`, `아이: ${name} (${F.child.age})`, `희망: ${wish}`, `연락: ${method}`].join('\n'),
+    '상담내용': [`[${type}]`, `아이: ${name} (${F.child.age})`, `희망: ${wish}`, ...(picked ? [`선택 수업: ${F.lesson.place} · ${lessonStatus(F.lesson).label}`] : []), `연락: ${method}`].join('\n'),
     '개인정보동의': F.consent ? '동의함' : '',
     '신청유형': type, '학년': F.child.age, '희망일정': wish, '연락방법': method,
   });
@@ -702,6 +650,15 @@ async function sendLead(){
  const k=F.sport;
  const hp=$('#sheet [name="bot-field"]').value;
  setSending(true);statusText('보내는 중…');
+ if (F.lesson && isLesson()) {
+   const catalog = await readSchedule().catch(()=>null);
+   if (!stillListed(catalog,F.lesson)) {
+     setSending(false);
+     statusText('수업이나 모집 상태가 변경되었거나 확인되지 않았어요. 신청을 보내지 않았습니다. 시간표에서 다시 선택해 주세요.',true);
+     schedule.refresh(true);
+     return;
+   }
+ }
  let result='unknown';
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
@@ -742,8 +699,7 @@ function openContact(){
   sheetKind = { k:'contact' };
   plainSheet('종목별 연락처', `<p class="sub">DO SPORTS Group · 종목별 담당자에게 문의하세요.</p>` + ORDER.map(k=>`
     <div class="contact-sport" data-sport="${k}"><b><i></i>${pickName(S[k])}</b>
-      <p class="muted" style="margin:0 0 10px">${telLink(k)}</p>
-      <div class="contact-row">${telBtn(k)}${kakaoBtn(k)}
+      <div class="contact-row">${telBtn(k,'btn btn-ghost',S[k].tel)}${kakaoBtn(k)}
         <button type="button" class="btn btn-ghost" data-flow="trial" data-preset="${k}" aria-label="${esc(S[k].name)} ${FLOWS.trial.t}">${FLOWS.trial.t} ${ic('arrow')}</button>
       </div></div>`).join(''));
 }
@@ -809,9 +765,7 @@ preference.addEventListener('change',()=>{
   if(reduce && fxTarget){ const dest=fxTarget; cancelFx(); if(location.hash!==dest)location.hash=dest; }
 });
 let booted = false;
-let invalidSelection = false;
 function returnHome(){
-  invalidSelection = true;
   cancelFx();
   if (isOpen()){ afterClose = null; hideSheet(); }
   sheetKind = null;
@@ -821,7 +775,20 @@ function returnHome(){
   const url=new URL(location.href); url.searchParams.delete('sport'); url.hash='home'; history.replaceState(null,'',url.href);
   route(booted);
 }
-function route(focus = true){
+// Each home history entry keeps its own origin, including #home/programs and #home/parents.
+// The home markup is static, so the exact initiating control survives view changes.
+history.scrollRestoration = 'manual';
+const homeVisits = new Map();
+let activeHome = null;
+function enterHome(visit){
+  activeHome = visit || { y:0, trigger:null };
+  if (!visit) {
+    const homeId = `${performance.timeOrigin}-${homeVisits.size}`;
+    homeVisits.set(homeId, activeHome);
+    history.replaceState({...history.state, homeId}, '');
+  }
+}
+function route(focus = true, visit = null){
   if(location.hash==="#sport/soccer/s-bus")history.replaceState(null,"","#sport/soccer");
   if (fxTarget && location.hash !== fxTarget) cancelFx();
   const parts = (location.hash.slice(1) || 'home').split('/');
@@ -830,7 +797,7 @@ function route(focus = true){
     ? ORDER.includes(a) && (parts.length === 2 || (parts.length === 3 && secFor(a).some(([id])=>id === sec)))
     : view === 'home' ? (parts.length === 1 || (parts.length === 2 && ['programs','parents'].includes(a)))
     : parts.length === 1 && ['apply','schedule','news'].includes(view);
-    const saved=history.state, selection=saved?.kind;
+  const saved=history.state, selection=saved?.kind;
   if (!booted && saved?.sheet) history.replaceState({sport:saved.sport},"",location.href);
   if (!knownRoute || !ORDER.includes(st.sport)
       || [saved?.sport, selection?.sport, ...params.getAll('sport')].some(x => x != null && !ORDER.includes(x))) return returnHome();
@@ -840,16 +807,26 @@ function route(focus = true){
     if(st.sport==='soccer') st.seen=true;
     if(!history.state?.sheet) history.replaceState({sport:st.sport},"",location.href);
   }
+  if (activeHome) activeHome.y = window.scrollY;
+  activeHome = null;
   st.view = view;
   document.body.dataset.view = view;
   document.body.dataset.sport = st.sport;
   if (view === 'sport') renderSport();
   if (view === 'apply') renderApply();
-  if (view === 'schedule') renderSchedule();
+  if (view === 'schedule') schedule.enter(st.sport);
   if (view === 'news') renderNews();
   $$('.view').forEach(s => s.hidden = s.dataset.view !== view);
   $('#action-bar').hidden = view !== 'sport';
-  markNav(); renderRailContact();
+  markNav();
+  if (view === 'home'){
+    enterHome(visit);
+    if (visit) {
+      visit.trigger?.focus({preventScroll:true});
+      window.scrollTo(0, visit.y);
+      return;
+    }
+  }
   window.scrollTo(0, 0);
   if (view === 'home' && ['programs','parents'].includes(a)){
     const area = document.getElementById(a), label = $('h2',area);
@@ -865,6 +842,11 @@ document.addEventListener('click', e => {
   if (t.dataset.schsport && !ORDER.includes(t.dataset.schsport)){e.preventDefault(); return returnHome()}
   if (fxTarget && t.closest('.app,.action-bar,.tabbar')) cancelFx();
   if (t.matches('.skip-link')){ e.preventDefault(); const h = $(`#view-${st.view} h1`) || $('#main'); h.setAttribute('tabindex','-1'); h.focus(); return; }
+  if (activeHome && !isOpen() && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey
+      && (t.matches('a[href^="#"],[data-go]'))) {
+    activeHome.trigger = t;
+    activeHome.y = window.scrollY;
+  }
   if (t.matches('[data-close]')){
     if (t.matches('a')){ e.preventDefault(); if (t.dataset.schsport) st.sport = t.dataset.schsport; closeSheet(t.getAttribute('href')); }
     else closeSheet();
@@ -873,6 +855,7 @@ document.addEventListener('click', e => {
   if (t.matches('.ascent') && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey){
     e.preventDefault();
     if (location.hash !== t.hash) history.pushState(null, '', t.hash);
+    enterHome();
     $('#why').focus({preventScroll:true});
     $('#programs').scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'});
     return;
@@ -891,6 +874,14 @@ document.addEventListener('click', e => {
   if (t.dataset.schsport && t.matches('a')){ st.sport = t.dataset.schsport; return; }
   if(t.dataset.appsport){setApplySport(t.dataset.appsport);return;}
   if(t.dataset.flowsport){switchFlowSport(t.dataset.flowsport);return;}
+  if (t.matches('[data-unlesson]') && F.lesson) {
+    const lesson=F.lesson;
+    delete F.lesson; delete sheetKind.lessonId;
+    F.consent=false; F.errs={};
+    if (isLesson()) { F.days=[lesson.day]; F.band=bandOf(lesson); }
+    history.replaceState({...history.state,kind:sheetKind},'',location.href);
+    renderFlow(); focusStep(); return;
+  }
   if(t.matches('[data-arrange]')){
     F.arrange=!F.arrange;
     F.days=[]; F.band=''; F.errs={}; F.notice=''; F.consent=false;
@@ -904,7 +895,10 @@ document.addEventListener('click', e => {
   if(t.dataset.chip){
     const {chip:kind,val:v,day}=t.dataset;
     syncInput();F.notice='';F.consent=false;
-    if(kind==='intent'){ F.purpose=v===PURPOSES[0]?'trial':'talk';clearOptions(); }
+    if(kind==='intent'){
+      F.purpose=v===PURPOSES[0]?'trial':'talk';clearOptions();
+      if (F.lesson && !isLesson()) F.subject=SUBJECTS(F.sport)[0];
+    }
     else if(kind==='subject') F.subject=v;
     else if(kind==='method'){
       if(!methods(F.sport).includes(v)) return;
@@ -930,15 +924,19 @@ function switchFlowSport(x){
   if(!ORDER.includes(x)) return returnHome();
   if(F.type!=="trial" || F.step>2 || (F.sport===x && !F.defaulted)) return;
   if(x!==F.sport){
-    syncInput();const had=F.days.length||F.subject||F.band||F.arrange||F.callTime||F.method==='카톡';
-    clearOptions();
+    syncInput();const had=F.lesson||F.days.length||F.subject||F.band||F.arrange||F.callTime||F.method==='카톡';
+    clearOptions(); delete F.lesson; delete sheetKind.lessonId;
     Object.assign(F,{sport:x,
       notice:had?`${S[x].short}로 바꿨어요. 선택 항목을 다시 골라주세요.`:''});
   }
   F.defaulted=false;
   if(['home','news','apply','schedule'].includes(st.view)){
     st.sport=x; st.seen=true; document.body.dataset.sport=x;
-    markNav(); renderRailContact();
+    markNav();
+    if(st.view==='schedule'){
+      schedule.enter(x);
+      lastFocus=$('[data-ttsport][aria-pressed=true]');
+    }
     if(st.view==='apply'){
       renderApply();
       lastFocus=$(`#p-flows [data-flow="${F.type}"]`)||$('[data-appsport][aria-pressed=true]');
@@ -972,9 +970,10 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', () => {
   if (fxTarget && location.hash !== fxTarget) cancelFx();
-  route(true);
+  route(true, homeVisits.get(history.state?.homeId));
 });
 document.addEventListener('focusin', ({target}) => {
+  if (activeHome && !isOpen() && target.matches('a,button,summary')) activeHome.trigger = target;
   if (!target.closest('.view') || !target.matches('a,button,summary') || isOpen() || !target.matches(':focus-visible')) return;
   const box = target.getBoundingClientRect();
   const top = Math.max(0,$('.topbar').getBoundingClientRect().bottom);
@@ -982,42 +981,35 @@ document.addEventListener('focusin', ({target}) => {
   const bottom = innerHeight - $('.tabbar').offsetHeight - $('#action-bar').offsetHeight;
   if (box.top < top+extra || box.bottom > bottom) target.scrollIntoView({block:'center'});
 });
-function endIntro(){ $('#intro')?.remove(); }
 function boot(){
-  renderNav(); renderHome();
-const PATHS = { '/apply':'apply', '/link':'apply', '/schedule':'schedule', '/news':'news', '/programs':'home/programs', '/contact':'home', '/together':'home' };
-const OLD_HASH = { '#contact':'home', '#locations':'home', '#programs':'home/programs', '#steps':'home/programs', '#why':'home/programs', '#insta':'home' };
-const entryPath = location.pathname.replace(/\/+$/, '') || '/';
-const entryHash = location.hash;
-const mapped = OLD_HASH[entryHash] || (!entryHash && PATHS[entryPath]);
-if (mapped) history.replaceState(null, '', '/' + location.search + '#' + mapped);
+  // The remote font sheet must not block the first render or the home controls.
+  $('#web-font').media = 'all';
+  const fontsReady = new Promise(resolve => {
+    window.addEventListener('load', () => resolve(document.fonts.ready), {once:true});
+  });
+  const PATHS = { '/apply':'apply', '/link':'apply', '/schedule':'schedule', '/news':'news', '/programs':'home/programs', '/contact':'home', '/together':'home' };
+  const OLD_HASH = { '#contact':'home', '#locations':'home', '#programs':'home/programs', '#steps':'home/programs', '#why':'home/programs', '#insta':'home' };
+  const entryPath = location.pathname.replace(/\/+$/, '') || '/';
+  const entryHash = location.hash;
+  const mapped = OLD_HASH[entryHash] || (!entryHash && PATHS[entryPath]);
+  if (mapped) history.replaceState(null, '', '/' + location.search + '#' + mapped);
   route(false); booted = true;
-  if(mapped||invalidSelection)endIntro();if(['/contact'].includes(entryPath)&&!entryHash || ['#contact','#locations'].includes(entryHash)) openContact();else if((entryPath==='/together'&&!entryHash)||entryHash==='#insta'){document.fonts.ready.then(()=>$('#together').scrollIntoView({block:'end'}));}
-  document.fonts.ready.then(()=>{
+  if ((entryPath==='/contact' && !entryHash) || ['#contact','#locations'].includes(entryHash)) openContact();
+  else if ((entryPath==='/together' && !entryHash) || entryHash==='#insta'){
+    fontsReady.then(()=>$('#together').scrollIntoView({block:'end'}));
+  }
+  fontsReady.then(()=>{
     if (![...document.fonts].some(face=>face.family.includes("Pretendard") && face.status==="loaded")) document.documentElement.classList.add("system-font");
   });
   const initial = location.hash, y = scrollY;
   if (/^#(?:home\/(?:programs|parents)|sport\/(?:basketball|soccer)\/s-)/.test(initial)){
-    document.fonts.ready.then(()=>{
+    fontsReady.then(()=>{
       if (initial !== location.hash || isOpen() || Math.abs(y-scrollY)>100) return;
       const section = document.getElementById(initial.split('/').pop());
       section?.scrollIntoView({block:'start'});
     });
   }
-  const intro = $('#intro');
-  let seen = false; try { seen = sessionStorage.getItem('do-intro') === '1'; sessionStorage.setItem('do-intro','1'); } catch {}
-  const entry = /^#sport\/(soccer|basketball)$/.test(initial);
-  if(entry && !mapped){
-    endIntro();
-    if (!reduce) showTeam(st.sport);
-  }
-  else if(!intro||reduce||seen||initial||mapped)endIntro();
-  else {
-    intro.addEventListener('click', endIntro);
-    intro.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '||e.key==='Escape') endIntro(); });
-    document.addEventListener('keydown', endIntro, { once:true });
-    setTimeout(endIntro, 1950);
-  }
+  if (!mapped && /^#sport\/(soccer|basketball)$/.test(initial) && !reduce) showTeam(st.sport);
 }
 boot();
 })();

@@ -369,11 +369,11 @@ async function mountCalendar(host) {
   }
 }
 
-function showCalendar(host, {version, months, events}) {
+function showCalendar(host, {version, defaultMonth, months, events}) {
   const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
   const keys = Object.keys(months).filter(k => validDate(k + '-01') && months[k]).sort();
   if (version !== 1 || !keys.length || !Array.isArray(events)) throw Error('Invalid calendar');
-  const types = {class:'수업 회차',off:'휴무',makeup:'보충',special:'겨울방학특강'};
+  const types = {class:'수업 회차',off:'휴무','no-class':'수업 없음',makeup:'보충',special:'겨울방학특강'};
   const valid = events.filter(e => e && typeof e.type === 'string' && Object.hasOwn(types, e.type) && e.label &&
     validDate(e.start) && (!e.end || (validDate(e.end) && e.end >= e.start)) &&
     (!e.weekdays || Array.isArray(e.weekdays)));
@@ -381,16 +381,14 @@ function showCalendar(host, {version, months, events}) {
   const current = today.slice(0,7);
   const weekdays = [...'일월화수목금토'];
   const monthNames = keys.map(key => `${key.slice(0,4)}년 ${Number(key.slice(5))}월`);
-  let index = keys.findIndex(key => key >= current);
+  const initial = keys.includes(defaultMonth) && current < defaultMonth ? defaultMonth : current;
+  let index = keys.findIndex(key => key >= initial);
   if (index < 0) index = keys.length - 1;
 
   function draw() {
     const key = keys[index];
     const [year, month] = key.split('-').map(Number);
-    const {status} = months[key];
-    const pending = status === 'pending';
-    const notice = '상세 수업·휴무 일정은 확정되는 대로 업데이트됩니다.';
-    const notes = Array.isArray(months[key].notes) ? months[key].notes : [];
+    const {summary, notes = [], weekdays: schedule = {}, winter} = months[key];
     const offset = new Date(year, month - 1, 1).getDay();
     const count = new Date(year, month, 0).getDate();
     const days = Array.from({length:count}, (_,i) => {
@@ -406,8 +404,13 @@ function showCalendar(host, {version, months, events}) {
     function cell(n) {
       if (n < 1 || n > count) return '<td></td>';
       const {date, items} = days[n-1], main = items[0];
-      const title = items.map(e => e.label).join(', ') || (pending ? '일정 미확정' : '공지된 일정 없음');
-      const tags = items.map(e => `<span class="cal-tag" data-kind="${e.type}" ${e.off ? 'data-off' : ''}><span class="cal-wide">${esc(e.label)}</span><span class="cal-short">${esc(e.short || e.label)}</span></span>`);
+      const title = items.map(e => e.holiday ? `${e.label}, ${e.holiday} 정상 수업` : e.label).join(', ') || '공지된 일정 없음';
+      const tags = items.map(e => {
+        const label = esc(e.label).replace('·', '·<wbr>');
+        const text = e.short ? `<span class="cal-wide">${label}</span><span class="cal-short">${esc(e.short)}</span>` : label;
+        return `<span class="cal-tag" data-kind="${e.type}" ${e.off ? 'data-off' : ''}>${text}</span>` +
+          (e.holiday ? '<span class="cal-tag cal-normal">정상 수업</span>' : '');
+      });
       return `<td><button type="button" data-date="${n}" data-kind="${main?.type || 'none'}"
         aria-label="${date} ${esc(title)}" aria-pressed="${n === todayNum}" tabindex="${n === tabStop ? 0 : -1}" ${n === todayNum ? 'aria-current="date"' : ''}>
         <b>${n}</b>${tags.join('')}</button></td>`;
@@ -427,7 +430,7 @@ function showCalendar(host, {version, months, events}) {
             <button type="button" aria-label="다음 달" data-month="1" ${index === keys.length-1 ? 'disabled' : ''}>${ic('arrow')}</button>
           </div>
         </div>
-        <table class="cal-grid" aria-labelledby="cal-month cal-title" ${pending ? 'data-pending' : ''}>
+        <table class="cal-grid" aria-labelledby="cal-month cal-title">
           <thead><tr>${weekdays.map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead>
           <tbody>${rows.join('')}</tbody>
         </table>
@@ -436,8 +439,13 @@ function showCalendar(host, {version, months, events}) {
       <div class="cal-side">
         <div class="cal-day" role="status" aria-atomic="true"></div>
         <div class="cal-notes">
-          ${notes.length ? `<h3>${month}월 주요 일정</h3>
-          <ul class="${status === 'partial' ? 'cal-notice' : ''}">${notes.map(text => `<li>${esc(text)}</li>`).join('')}</ul>` : ''}
+          <h3>${month}월 주요 일정</h3>
+          ${summary ? `<p>${esc(summary)}</p>` : ''}
+          <ul>${notes.map(text => `<li>${esc(text)}</li>`).join('')}</ul>
+          ${winter ? `<p class="cal-winter">${esc(winter)}</p>` : ''}
+          <h3>요일별 수업일</h3>
+          <dl>${Object.entries(schedule).map(([day, dates]) =>
+            `<div><dt>${esc(day)}</dt><dd>${esc(dates)}</dd></div>`).join('')}</dl>
           <a href="#schedule">실시간 시간표 보기 ${ic('arrow')}</a>
         </div>
       </div>`;
@@ -452,13 +460,11 @@ function showCalendar(host, {version, months, events}) {
       const detail = $('.cal-day', host);
       detail.innerHTML = `<h3>${date}</h3>` + (items.map(e =>
         `<p><b>${esc(e.label)}</b>${e.detail ? `<span>${esc(e.detail)}</span>` : ''}</p>`
-      ).join('') || `<p>${pending ? notice : '공지된 일정이 없습니다.'}</p>`);
+      ).join('') || '<p>공지된 일정이 없습니다.</p>');
     }
     if (todayNum) select(todayNum);
     else {
-      $('.cal-day',host).innerHTML = pending
-        ? `<h3>${month}월 일정 안내</h3><p>${notice}</p>`
-        : '<h3>날짜별 일정</h3><p>달력에서 날짜를 누르면 그날의 수업과 특강을 확인할 수 있어요.</p>';
+      $('.cal-day',host).innerHTML = '<h3>날짜별 일정</h3><p>날짜를 누르면 그날의 수업을 확인할 수 있어요.</p>';
     }
     $('.cal-nav select', host).onchange = event => {
       index = event.target.selectedIndex;

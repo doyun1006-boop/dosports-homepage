@@ -254,7 +254,6 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
 .cal-nav svg,.cal-notes svg{width:19px;height:19px}
 .cal-nav [data-month="-1"] svg{transform:rotate(180deg)}
 .cal-nav button:disabled{color:#aaa9a8;background:var(--bg);cursor:default}
-.cal-notes .cal-notice{padding:12px 12px 12px 28px;border-radius:10px;background:#fff0dd;color:#75360b}
 .cal-short{display:none}
 .cal-grid{margin:10px 0;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px}
 .cal-grid th{padding:0 0 5px;font-size:14px;color:var(--ink-3)}
@@ -263,12 +262,13 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
   border:1px solid var(--line);border-radius:10px;padding:6px 4px;background:white;
   color:var(--navy);font-size:17px;line-height:1.22;gap:3px;scroll-margin-block:90px}
 .cal-grid button[data-kind=none]{background:var(--bg);border-color:transparent}
-.cal-grid[data-pending] button{min-height:clamp(44px,10cqw,58px);justify-content:center}
 .calendar [data-kind=class]{--cal-bg:#e8eefa;--cal-ink:#1d3564}
-.calendar [data-kind=off]{--cal-bg:#e7e4df;--cal-ink:#514d45}
+.calendar [data-kind=off]{--cal-bg:#fce6e4;--cal-ink:#922d28}
+.calendar [data-kind=no-class]{--cal-bg:#eeeff2;--cal-ink:#535a65}
 .calendar [data-kind=makeup]{--cal-bg:#ffe6d1;--cal-ink:#8a3a00}
 .calendar [data-kind=special]{--cal-bg:#e3f1e8;--cal-ink:#1b5a38}
-.cal-tag{border-radius:5px;padding:1px 0;background:var(--cal-bg);color:var(--cal-ink);font-weight:720;font-size:13px;letter-spacing:-.035em;word-break:keep-all}
+.cal-tag{border-radius:5px;padding:2px;background:var(--cal-bg);color:var(--cal-ink);font-weight:720;font-size:13px;letter-spacing:-.035em;word-break:keep-all;text-wrap:balance}
+.cal-normal{background:white;color:var(--cal-ink)}
 .cal-tag[data-off]{box-shadow:inset 0 0 0 1px var(--cal-ink);background:#fff}
 .cal-grid th:first-child,.cal-grid td:first-child b{color:#b13227}
 .cal-grid th:last-child,.cal-grid td:last-child b{color:#2b548e}
@@ -284,8 +284,16 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
 .cal-day span{display:block;margin-top:3px;font-size:15px;color:#f0f2f6}
 .cal-notes{padding:18px 4px 0}
 .cal-notes h3{font-size:17px}
-.cal-notes ul{padding-left:18px;margin:10px 0 6px;color:var(--ink-2);font-size:15px}
+.cal-notes p{margin-top:6px;font-size:15px;font-weight:650}
+.cal-notes ul{padding:0;margin:10px 0;list-style:none;color:var(--ink-2);font-size:14px}
+.cal-notes li{padding-left:1.15em;text-indent:-1.15em}
 .cal-notes li+li{margin-top:6px}
+.cal-notes .cal-winter{padding:10px 12px;border-radius:10px;font-size:14px;background:#e3f1e8;color:#1b5a38}
+.cal-notes h3:not(:first-child){margin-top:16px}
+.cal-notes dl{margin:6px 0;font-size:14px}
+.cal-notes dl div{display:flex;gap:12px;border-top:1px solid var(--line);padding:4px 0}
+.cal-notes dt{flex:none;font-weight:700}
+.cal-notes dd{margin:0;color:var(--ink-2)}
 .cal-notes a{width:fit-content;gap:6px;min-height:44px;font-weight:740;color:var(--bb-strong);text-decoration:none}
 @media(hover:hover){
   .cal-nav button:enabled:hover,.cal-grid button:hover{box-shadow:inset 0 0 0 2px var(--court)}
@@ -296,16 +304,17 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
 }
 @media(min-width:1210px){
   .calendar{grid-template-columns:minmax(0,1fr) 29%;gap:28px}
+  .cal-grid button{min-height:clamp(80px,8.8cqw,92px);gap:5px}
   .cal-day{scroll-margin-bottom:12px}
 }
 @container(max-width:569px){
-  .cal-grid button{font-size:15px;min-height:68px;padding:5px 1px 3px;gap:2px}
+  .cal-grid button{font-size:15px;min-height:66px;padding:5px 2px 4px;gap:2px}
+  .cal-grid tr:has(.cal-normal,[data-off],[data-kind=makeup] + .cal-tag) button{min-height:86px}
   .cal-grid td{vertical-align:top}
   .cal-tag{font-size:11px;letter-spacing:-.04em}
   .cal-wide{display:none}
   .cal-short{display:inline}
 }
-@media(min-width:340px) and (max-width:600px){.cal-tag{padding-inline:2px}}
 @container(max-width:440px){
   .cal-nav{gap:2px}
   .cal-nav button{width:44px;border:0}
@@ -327,6 +336,7 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
 }
 @container(max-width:310px){
   .cal-tag{font-size:10.5px}
+  .cal-tag[data-kind=special]:not([data-off]){padding-inline:1px}
 }
 .news-feature{margin:14px 16px 0;border-radius:var(--r-lg);overflow:hidden;color:var(--inv-ink);padding:22px 20px;position:relative;
   background:radial-gradient(circle at calc(100% + 50px) -50px, transparent 0 82px, var(--brand) 83px 110px, transparent 111px), var(--inv-bg)}

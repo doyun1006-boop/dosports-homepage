@@ -373,7 +373,7 @@ function showCalendar(host, {version, defaultMonth, months, events}) {
   const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
   const keys = Object.keys(months).filter(k => validDate(k + '-01') && months[k]).sort();
   if (version !== 1 || !keys.length || !Array.isArray(events)) throw Error('Invalid calendar');
-  const types = {class:'수업 회차',off:'휴무','no-class':'수업 없음',makeup:'보충',special:'겨울방학특강'};
+  const types = {class:'수업 회차',off:'휴무','no-class':'수업 없음','cross-month':'다른 달 수업',special:'겨울방학특강'};
   const valid = events.filter(e => e && typeof e.type === 'string' && Object.hasOwn(types, e.type) && e.label &&
     validDate(e.start) && (!e.end || (validDate(e.end) && e.end >= e.start)) &&
     (!e.weekdays || Array.isArray(e.weekdays)));
@@ -385,10 +385,16 @@ function showCalendar(host, {version, defaultMonth, months, events}) {
   let index = keys.findIndex(key => key >= initial);
   if (index < 0) index = keys.length - 1;
 
+  // Weekday entries use parentheses for the month a lesson counts towards.
+  function weekdayDates(dates) {
+    return String(dates).split(' · ').map(date => /\(\d+월 /.test(date)
+      ? `<strong class="cal-shift">${esc(date)}</strong>` : esc(date)).join(' · ');
+  }
+
   function draw() {
     const key = keys[index];
     const [year, month] = key.split('-').map(Number);
-    const {summary, notes = [], weekdays: schedule = {}, winter} = months[key];
+    const {summary, otherDates, notes = [], weekdays: schedule = {}, winter} = months[key];
     const offset = new Date(year, month - 1, 1).getDay();
     const count = new Date(year, month, 0).getDate();
     const days = Array.from({length:count}, (_,i) => {
@@ -406,7 +412,7 @@ function showCalendar(host, {version, defaultMonth, months, events}) {
       const {date, items} = days[n-1], main = items[0];
       const title = items.map(e => e.holiday ? `${e.label}, ${e.holiday} 정상 수업` : e.label).join(', ') || '공지된 일정 없음';
       const tags = items.map(e => {
-        const label = esc(e.label).replace('·', '·<wbr>');
+        const label = esc(e.label);
         const text = e.short ? `<span class="cal-wide">${label}</span><span class="cal-short">${esc(e.short)}</span>` : label;
         return `<span class="cal-tag" data-kind="${e.type}" ${e.off ? 'data-off' : ''}>${text}</span>` +
           (e.holiday ? '<span class="cal-tag cal-normal">정상 수업</span>' : '');
@@ -430,6 +436,7 @@ function showCalendar(host, {version, defaultMonth, months, events}) {
             <button type="button" aria-label="다음 달" data-month="1" ${index === keys.length-1 ? 'disabled' : ''}>${ic('arrow')}</button>
           </div>
         </div>
+        ${otherDates ? `<p class="cal-other-dates">${esc(otherDates)}</p>` : ''}
         <table class="cal-grid" aria-labelledby="cal-month cal-title">
           <thead><tr>${weekdays.map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead>
           <tbody>${rows.join('')}</tbody>
@@ -441,11 +448,11 @@ function showCalendar(host, {version, defaultMonth, months, events}) {
         <div class="cal-notes">
           <h3>${month}월 주요 일정</h3>
           ${summary ? `<p>${esc(summary)}</p>` : ''}
-          <ul>${notes.map(text => `<li>${esc(text)}</li>`).join('')}</ul>
+          ${notes.length ? `<ul>${notes.map(text => `<li>${esc(text)}</li>`).join('')}</ul>` : ''}
           ${winter ? `<p class="cal-winter">${esc(winter)}</p>` : ''}
           <h3>요일별 수업일</h3>
           <dl>${Object.entries(schedule).map(([day, dates]) =>
-            `<div><dt>${esc(day)}</dt><dd>${esc(dates)}</dd></div>`).join('')}</dl>
+            `<div><dt>${esc(day)}</dt><dd>${weekdayDates(dates)}</dd></div>`).join('')}</dl>
           <a href="#schedule">실시간 시간표 보기 ${ic('arrow')}</a>
         </div>
       </div>`;
@@ -459,7 +466,7 @@ function showCalendar(host, {version, defaultMonth, months, events}) {
       active.tabIndex = 0;
       const detail = $('.cal-day', host);
       detail.innerHTML = `<h3>${date}</h3>` + (items.map(e =>
-        `<p><b>${esc(e.label)}</b>${e.detail ? `<span>${esc(e.detail)}</span>` : ''}</p>`
+        `<p><b data-kind="${e.type}">${esc(e.label)}</b>${e.detail ? `<span>${esc(e.detail)}</span>` : ''}</p>`
       ).join('') || '<p>공지된 일정이 없습니다.</p>');
     }
     if (todayNum) select(todayNum);

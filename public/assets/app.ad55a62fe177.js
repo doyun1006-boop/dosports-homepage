@@ -74,8 +74,15 @@ const FORMS = {
 };
 const formLink = (id, k, cls, inner, attrs="") =>
   `<a ${attrs} class="${cls}" href="${FORMS[id](k)}" target="_blank" rel="noopener">${inner}<span class="sr-only"> (새 창)</span></a>`;
-// Reuse the home marks for the sport header, entry animation and course panel.
-const teamMark = k => $(`#view-home .tile[data-sport="${k}"] .wall`).outerHTML;
+const crestSrc = "/assets/stopia-fc-shield.webp";
+function teamMark(k){
+  const paired = k === 'soccer';
+  const label = paired ? "DO × STOPIA FOOTBALL CLUB · JAMSIL" : "DO · JAMSIL";
+  return `<span class="wall${paired ? " pair" : ""}" role="img" aria-label="${label}">
+    <span class="insignia"><span class="do-mark" aria-hidden="true"></span>${paired ? `<span class="cross" aria-hidden="true"></span><span class="crest"><img width="480" height="512" src="${crestSrc}" alt="STOPIA FOOTBALL CLUB 독수리 방패"></span>` : ""}</span>
+    <span class="sign-caption" aria-hidden="true"><b>JAMSIL</b></span>
+  </span>`;
+}
 const partnerMark = `<figure class="partner-sign">${teamMark('soccer')}</figure>`;
 const wordHTML = k => `${esc(S[k].word[0])} <em>${esc(S[k].word[1])}</em>`;
 const sShort = k => S[k].short;
@@ -111,7 +118,7 @@ function markNav(){
   });
   $$('.rail-sports button').forEach(b => st.view==='sport' && b.dataset.go===st.sport ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
 }
-const keepBrands = text => esc(text).replace(/02-\d{3,4}-\d{4}|DO SPORTS|DO basketball|STOPIA FC/g, nw);
+const keepBrands = text => esc(text).replace(/02-\d{3,4}-\d{4}|DO SPORTS|DO basketball|STOPIA FC|DO × [A-Z ]+/g, nw);
 const secFor = k => [['s-about','위치·시설'],['s-course','과정·요금'],...(S[k].bus?[['s-bus','차량']]:[]),['s-faq','FAQ']];
 function feeBlock(k){
   if (!S[k].fees) return `
@@ -373,6 +380,7 @@ function showCalendar(host, {version, months, events}) {
   const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
   const current = today.slice(0,7);
   const weekdays = [...'일월화수목금토'];
+  const monthNames = keys.map(key => `${key.slice(0,4)}년 ${Number(key.slice(5))}월`);
   let index = keys.findIndex(key => key >= current);
   if (index < 0) index = keys.length - 1;
 
@@ -380,6 +388,8 @@ function showCalendar(host, {version, months, events}) {
     const key = keys[index];
     const [year, month] = key.split('-').map(Number);
     const {status} = months[key];
+    const pending = status === 'pending';
+    const notice = '상세 수업·휴무 일정은 확정되는 대로 업데이트됩니다.';
     const notes = Array.isArray(months[key].notes) ? months[key].notes : [];
     const offset = new Date(year, month - 1, 1).getDay();
     const count = new Date(year, month, 0).getDate();
@@ -396,7 +406,7 @@ function showCalendar(host, {version, months, events}) {
     function cell(n) {
       if (n < 1 || n > count) return '<td></td>';
       const {date, items} = days[n-1], main = items[0];
-      const title = items.map(e => e.label).join(', ') || '공지된 일정 없음';
+      const title = items.map(e => e.label).join(', ') || (pending ? '일정 미확정' : '공지된 일정 없음');
       const tags = items.map(e => `<span class="cal-tag" data-kind="${e.type}" ${e.off ? 'data-off' : ''}><span class="cal-wide">${esc(e.label)}</span><span class="cal-short">${esc(e.short || e.label)}</span></span>`);
       return `<td><button type="button" data-date="${n}" data-kind="${main?.type || 'none'}"
         aria-label="${date} ${esc(title)}" aria-pressed="${n === todayNum}" tabindex="${n === tabStop ? 0 : -1}" ${n === todayNum ? 'aria-current="date"' : ''}>
@@ -410,11 +420,14 @@ function showCalendar(host, {version, months, events}) {
           <h2 class="h2" id="cal-title">월간 일정 달력</h2>
           <div class="cal-nav">
             <button type="button" aria-label="이전 달" data-month="-1" ${index === 0 ? 'disabled' : ''}>${ic('arrow')}</button>
-            <strong id="cal-month" aria-live="polite">${year}년 ${month}월</strong>
+            <select aria-label="월 선택">
+              ${monthNames.map((name, i) => `<option value="${keys[i]}" ${i === index ? 'selected' : ''}>${name}</option>`).join('')}
+            </select>
+            <span class="sr-only" id="cal-month" aria-live="polite">${monthNames[index]}</span>
             <button type="button" aria-label="다음 달" data-month="1" ${index === keys.length-1 ? 'disabled' : ''}>${ic('arrow')}</button>
           </div>
         </div>
-        <table class="cal-grid" aria-labelledby="cal-month cal-title">
+        <table class="cal-grid" aria-labelledby="cal-month cal-title" ${pending ? 'data-pending' : ''}>
           <thead><tr>${weekdays.map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead>
           <tbody>${rows.join('')}</tbody>
         </table>
@@ -422,8 +435,9 @@ function showCalendar(host, {version, months, events}) {
       </div>
       <div class="cal-side">
         <div class="cal-day" role="status" aria-atomic="true"></div>
-        <div class="cal-notes"><h3>${month}월 주요 일정</h3>
-          <ul class="${status === 'partial' ? 'cal-notice' : ''}">${notes.map(text => `<li>${esc(text)}</li>`).join('')}</ul>
+        <div class="cal-notes">
+          ${notes.length ? `<h3>${month}월 주요 일정</h3>
+          <ul class="${status === 'partial' ? 'cal-notice' : ''}">${notes.map(text => `<li>${esc(text)}</li>`).join('')}</ul>` : ''}
           <a href="#schedule">실시간 시간표 보기 ${ic('arrow')}</a>
         </div>
       </div>`;
@@ -438,12 +452,19 @@ function showCalendar(host, {version, months, events}) {
       const detail = $('.cal-day', host);
       detail.innerHTML = `<h3>${date}</h3>` + (items.map(e =>
         `<p><b>${esc(e.label)}</b>${e.detail ? `<span>${esc(e.detail)}</span>` : ''}</p>`
-      ).join('') || '<p>공지된 일정이 없습니다.</p>');
+      ).join('') || `<p>${pending ? notice : '공지된 일정이 없습니다.'}</p>`);
     }
     if (todayNum) select(todayNum);
     else {
-      $('.cal-day',host).innerHTML = '<h3>날짜별 일정</h3><p>달력에서 날짜를 누르면 그날의 수업과 특강을 확인할 수 있어요.</p>';
+      $('.cal-day',host).innerHTML = pending
+        ? `<h3>${month}월 일정 안내</h3><p>${notice}</p>`
+        : '<h3>날짜별 일정</h3><p>달력에서 날짜를 누르면 그날의 수업과 특강을 확인할 수 있어요.</p>';
     }
+    $('.cal-nav select', host).onchange = event => {
+      index = event.target.selectedIndex;
+      draw();
+      $('.cal-nav select', host).focus({preventScroll:true});
+    };
     $('.cal-nav', host).onclick = event => {
       const btn = event.target.closest('[data-month]');
       if (!btn || btn.disabled) return;

@@ -15,7 +15,17 @@
         "2월 일반 수업 회차와 휴무일은 확정 후 안내합니다.",
         "8~12일 휴강은 겨울방학특강에만 해당합니다."
       ]
-    }
+    },
+    "2027-03": { "status": "pending" },
+    "2027-04": { "status": "pending" },
+    "2027-05": { "status": "pending" },
+    "2027-06": { "status": "pending" },
+    "2027-07": { "status": "pending" },
+    "2027-08": { "status": "pending" },
+    "2027-09": { "status": "pending" },
+    "2027-10": { "status": "pending" },
+    "2027-11": { "status": "pending" },
+    "2027-12": { "status": "pending" }
   },
   "events": [
     { "id": "2027-newyear", "type": "off", "start": "2027-01-01", "label": "신정 휴무", "short": "휴무", "detail": "신정 휴무입니다. 금요일반은 1월 29일 금요일에 수업합니다." },

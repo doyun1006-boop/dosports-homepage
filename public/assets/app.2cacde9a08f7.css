@@ -248,7 +248,8 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
 .cal-head{justify-content:space-between;gap:6px;flex-wrap:wrap}
 .cal-head h2{font-size:clamp(18px,4cqw,23px);line-height:1.25}
 .cal-nav{gap:5px}
-.cal-nav strong{font-size:17px;text-align:center;min-width:5.6em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cal-nav select{min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  color:var(--navy);font-size:17px;font-weight:750;font-variant-numeric:tabular-nums;cursor:pointer}
 .cal-nav button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);padding:0;border-radius:50%;background:var(--surface);color:var(--navy)}
 .cal-nav svg,.cal-notes svg{width:19px;height:19px}
 .cal-nav [data-month="-1"] svg{transform:rotate(180deg)}
@@ -262,6 +263,7 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
   border:1px solid var(--line);border-radius:10px;padding:6px 4px;background:white;
   color:var(--navy);font-size:17px;line-height:1.22;gap:3px;scroll-margin-block:90px}
 .cal-grid button[data-kind=none]{background:var(--bg);border-color:transparent}
+.cal-grid[data-pending] button{min-height:clamp(44px,10cqw,58px);justify-content:center}
 .calendar [data-kind=class]{--cal-bg:#e8eefa;--cal-ink:#1d3564}
 .calendar [data-kind=off]{--cal-bg:#e7e4df;--cal-ink:#514d45}
 .calendar [data-kind=makeup]{--cal-bg:#ffe6d1;--cal-ink:#8a3a00}
@@ -307,7 +309,7 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
 @container(max-width:440px){
   .cal-nav{gap:2px}
   .cal-nav button{width:44px;border:0}
-  .cal-nav strong{font-size:16px}
+  .cal-nav select{font-size:16px}
   .cal-grid{border-spacing:3px}
   .cal-key{gap:5px 10px;font-size:13px}
 }
@@ -319,9 +321,11 @@ body[data-view="sport"] .main{padding-bottom:calc(var(--tabbar-h) + 100px)}
   .cal-key span{gap:3px}
   .cal-key span:before{width:6px;height:6px}
 }
-@container(max-width:310px){
+@container(max-width:365px){
   .cal-head{display:grid;justify-items:center;justify-content:center}
   .cal-nav{gap:8px}
+}
+@container(max-width:310px){
   .cal-tag{font-size:10.5px}
 }
 .news-feature{margin:14px 16px 0;border-radius:var(--r-lg);overflow:hidden;color:var(--inv-ink);padding:22px 20px;position:relative;
@@ -673,24 +677,18 @@ br.dk{display:none}
 }
 .do-mark::before{background:linear-gradient(125deg,#f2c67c 0%,#7e562c 28%,#d5a769 47%,#644420 77%,#d5a769);transform:translateY(.69cqw)}
 .do-mark::after{background:linear-gradient(117deg,#c69558 1%,#ffe2ae 24%,#e0b578 49%,#ffdda4 74%,#dbab68 98%)}
-.byline{
-  position:absolute;left:61.5cqw;bottom:calc(25% + .2cqw);display:flex;align-items:center;gap:.4em;
-  color:var(--gold);font:620 3.9cqw/1 var(--sans);white-space:nowrap;
-  filter:drop-shadow(0 .3cqw .3cqw #0009);
-}
-.byline svg{display:block;width:1.92em;height:1.07em;flex:none;fill:currentColor}
-.byline i{font-style:normal;font-weight:560}
-.byline b{font-weight:640;letter-spacing:.055em;margin-right:-.055em}
-@container (width < 240px){.byline{font-size:4.7cqw;left:60.5cqw}}
+.pair .do-mark{width:39%}
+.cross{position:relative;width:6.5%;aspect-ratio:1;flex:none}
+.cross::before,.cross::after{content:"";position:absolute;top:42%;left:-9%;width:118%;height:15%;border-radius:.25cqw;background:linear-gradient(90deg,#e5b97d,#ffe1af 50%,#e6b574);transform:rotate(45deg)}
+.cross::after{transform:rotate(-45deg)}
 .crest{display:block;position:relative;overflow:hidden;flex:none;height:100%;aspect-ratio:2240/2480}
 .crest img{position:absolute;display:block;max-width:none;width:160.714286%;height:auto;left:-30.357143%;top:-5.241935%}
 .sign-caption{
   position:absolute;inset:79% 12% auto;height:15%;display:flex;align-items:center;justify-content:center;gap:6%;
-  color:#f4d29a;font:750 5.15cqw/1.22 var(--sans);--tracking:.83em;letter-spacing:var(--tracking);white-space:nowrap;
+  color:#f4d29a;font:750 5.15cqw/1.22 var(--sans);letter-spacing:.83em;white-space:nowrap;
   text-shadow:0 .4cqw .55cqw #0009
 }
-/* Balance the final letter spacing without moving the rules beside JAMSIL. */
-.sign-caption b{font-weight:inherit;padding-inline-start:var(--tracking);margin-inline:calc(-1 * var(--tracking))}
+.sign-caption b{font-weight:inherit;margin-right:-.83em}
 .sign-caption::before,.sign-caption::after{content:"";width:15%;height:max(1px,.48cqw);background:var(--gold);box-shadow:0 .35cqw .35cqw #0007}
 .partner-sign{
   grid-column:1/-1;margin:8px 0 0;display:grid;place-items:center;

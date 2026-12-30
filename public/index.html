@@ -26,27 +26,18 @@
   <meta name="twitter:image" content="https://dosportsclub.com/assets/og-image-2026.jpg" />
 
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="modulepreload" href="/lessons.js">
+<link rel="modulepreload" href="/schedule.js">
+<link rel="preload" href="/assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link id="web-font" rel="stylesheet" media="print" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preload" as="image" href="/assets/symbol-black.webp">
-<link rel="stylesheet" href="/assets/app.bd5a2416364d.css">
+<link rel="stylesheet" href="/assets/app.092d6c89821e.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dosportsclub.com/#org","name":"DO SPORTS Group (디오스포츠)","alternateName":["디오스포츠","DO SPORTS","DO SPORTS ACADEMY"],"url":"https://dosportsclub.com/","logo":"https://dosportsclub.com/assets/apple-touch-icon.png","telephone":"+82-2-425-3278","sameAs":["https://www.instagram.com/dosports.official","https://blog.naver.com/do_sports"]},{"@type":"SportsActivityLocation","name":"DO basketball (디오스포츠 농구교실 잠실점)","parentOrganization":{"@id":"https://dosportsclub.com/#org"},"url":"https://dosportsclub.com/","image":"https://dosportsclub.com/assets/facility-basketball.webp","telephone":"+82-2-425-3278","address":{"@type":"PostalAddress","streetAddress":"삼전로 72-1","addressLocality":"송파구","addressRegion":"서울특별시","addressCountry":"KR"}},{"@type":"SportsActivityLocation","name":"STOPIA FC (디오스포츠 축구교실 잠실점)","parentOrganization":{"@id":"https://dosportsclub.com/#org"},"url":"https://dosportsclub.com/","image":"https://dosportsclub.com/assets/facility-soccer.webp","telephone":"+82-2-420-3278","address":{"@type":"PostalAddress","streetAddress":"석촌호수로 92","addressLocality":"송파구","addressRegion":"서울특별시","addressCountry":"KR"}}]}</script>
-<script type="module" src="/assets/app.a6e120da3a70.js"></script>
-<noscript><style>#intro,#fx,.tabbar{display:none!important}</style></noscript></head>
+<script type="module" src="/assets/app.053ab2fe97c0.js"></script>
+<noscript><style>#fx,.tabbar{display:none!important}</style></noscript></head>
 <body data-sport="basketball" data-view="home">
 <a class="skip-link" href="#main">본문으로 바로가기</a>
-
-
-<div id="intro" role="button" tabindex="0" aria-label="인트로 건너뛰기">
-  <span class="i-frame" aria-hidden="true"></span>
-  <div class="i-stack">
-    <div class="i-logo"><img src="/assets/logo-white.webp" alt="DO SPORTS Group"></div>
-    <p class="i-cap">DO SPORTS Group · 잠실점</p>
-  </div>
-  <div class="i-foot" aria-hidden="true"><span class="i-loc">JAMSIL · SEOUL</span><span class="i-hint">화면을 누르면 건너뛰기</span></div>
-  <button class="skip" type="button">건너뛰기</button>
-  <i class="i-bar" aria-hidden="true"></i>
-</div>
-
 
 <div id="fx" aria-hidden="true"></div>
 
@@ -56,9 +47,26 @@
       <img src="/assets/symbol-black.webp" alt="">
       <span><b>DO SPORTS Group</b><span>잠실점</span></span>
     </a>
-    <nav class="navlinks" aria-label="주 메뉴"></nav>
-    <div class="rail-sports"></div>
-    <div class="rail-contact"></div>
+    <nav class="navlinks" aria-label="주 메뉴">
+      <a href="#home" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>홈</span></a>
+      <a href="#sport/basketball" data-nav="sport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>종목</span></a>
+      <a href="#apply" data-nav="apply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>신청</span></a>
+      <a href="#schedule" data-nav="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>시간표</span></a>
+      <a href="#news" data-nav="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg><span>소식</span></a>
+    </nav>
+    <div class="rail-sports">
+      <p>종목 바로가기</p>
+      <button type="button" data-sport="basketball" data-go="basketball"><i></i>농구 · <strong class="nw">DO basketball</strong></button>
+      <button type="button" data-sport="soccer" data-go="soccer"><i></i>축구 · <strong class="nw">STOPIA FC</strong></button>
+    </div>
+    <div class="rail-contact neutral">
+      <small>종목별 연락처</small>
+      <ul class="rc-list">
+        <li data-sport="basketball"><a class="tel-link" href="tel:02-425-3278"><i></i>농구교실 <span>02-425-3278</span></a></li>
+        <li data-sport="soccer"><a class="tel-link" href="tel:02-420-3278"><i></i>축구교실 <span>02-420-3278</span></a></li>
+      </ul>
+      <button type="button" class="btn btn-ink" data-open="contact">카톡·상담 안내 <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
   </aside>
 
   <main class="main" id="main" tabindex="-1">
@@ -73,35 +81,35 @@
     <section class="view" id="view-home" data-view="home" aria-labelledby="h-home">
   <header class="club">
     <div class="club-copy">
+      <p class="club-location">잠실 농구·축구교실</p>
       <h1 id="h-home"><span>즐기다.</span> <span>성장하다.</span> <span>넘어서다<em>.</em></span></h1>
       <div class="club-actions">
-        <a href="#home/programs" class="btn btn-ink">프로그램 보기 <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <button type="button" class="btn" data-flow="trial">체험·상담 신청 <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a href="#schedule" class="btn"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> 실시간 시간표</a>
       </div>
     </div>
-    <a class="ascent" href="#home/programs" aria-label="3단계 성장 프로그램 자세히 보기" aria-describedby="step-path">
-  <svg class="rise" viewBox="0 0 450 250" fill="none" preserveAspectRatio="none" aria-hidden="true">
-    <g stroke="#dc6110" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M14 108 82 91 221 56 360 21 404 10m-12-4 12 4-8 9"/>
-      <g fill="#fffcf6"><circle cx="82" cy="91" r="4"/><circle cx="221" cy="56" r="4"/><circle cx="360" cy="21" r="4"/></g>
-    </g>
-  </svg>
-  <span class="terraces" id="step-path">
-    <span class="terrace">
-      <span class="phase"><i>01</i> <b>DO</b></span>
-    </span>
-    <span class="terrace">
-      <span class="phase"><i>02</i> <b>DEVELOP</b></span>
-    </span>
-    <span class="terrace">
-      <span class="phase"><i>03</i> <b>OVERCOME</b></span>
-    </span>
-  </span>
-</a>
+    <a class="ascent" href="#home/programs" aria-label="3단계 성장 과정 보기 · Why DO SPORTS" aria-describedby="step-path" title="3단계 성장 과정 보기">
+      <svg class="rise" viewBox="0 0 450 250" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="#dc6110" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M14 108 82 91 221 56 360 21 404 10m-12-4 12 4-8 9"/>
+          <g fill="#fffcf6"><circle cx="82" cy="91" r="4"/><circle cx="221" cy="56" r="4"/><circle cx="360" cy="21" r="4"/></g>
+        </g>
+      </svg>
+      <span class="terraces" id="step-path">
+        <span class="terrace">
+          <span class="phase"><i>01</i> <b>DO</b></span><small>즐기다</small>
+        </span>
+        <span class="terrace">
+          <span class="phase"><i>02</i> <b>DEVELOP</b></span><small>성장하다</small>
+        </span>
+        <span class="terrace">
+          <span class="phase"><i>03</i> <b>OVERCOME</b></span><small>넘어서다</small>
+        </span>
+      </span>
+    </a>
   </header>
   <div class="section-title choose"><h2 class="h2">종목 선택</h2><a class="family-link" href="#home/parents">학부모 FAQ <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <div class="tiles">
-    
       <button type="button" class="tile" data-sport="basketball" data-go="basketball" aria-label="농구교실 DO basketball 자세히 보기 · 전용 농구코트 · 스킬 트레이닝 · 심화·대표반">
         <span class="tw" aria-hidden="true">DO basketball</span>
         <span class="wall" role="img" aria-label="DO · JAMSIL">
@@ -110,14 +118,28 @@
   </span>
         <span class="tinfo"><span class="tk">농구교실<span class="go" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="ts"><span>전용 농구코트</span> <span>스킬 트레이닝 · 심화·대표반</span></span></span>
       </button>
-      <button type="button" class="tile" data-sport="soccer" data-go="soccer" aria-label="축구교실 STOPIA FC 자세히 보기 · 100평 규모 실내 구장 · 스토피아 FC 커리큘럼 제휴 · 심화·대표 과정 제휴 DO × STOPIA FC">
+      <button type="button" class="tile" data-sport="soccer" data-go="soccer" aria-label="축구교실 STOPIA FC 자세히 보기 · 100평 규모 실내 구장 · 전 과정 STOPIA FC 커리큘럼">
         <span class="tw" aria-hidden="true">STOPIA FC</span>
         <span class="wall pair" role="img" aria-label="DO × STOPIA FOOTBALL CLUB · JAMSIL">
     <span class="insignia"><span class="do-mark" aria-hidden="true"></span><span class="cross" aria-hidden="true"></span><span class="crest"><img width="480" height="512" src="/assets/stopia-fc-shield.webp" alt="STOPIA FOOTBALL CLUB 독수리 방패"></span></span>
     <span class="sign-caption" aria-hidden="true"><b>JAMSIL</b></span>
   </span>
-        <span class="tinfo"><span class="tk">축구교실<span class="go" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="ts"><span>100평 규모 실내 구장</span> <span>스토피아 FC 커리큘럼 제휴</span></span></span>
+        <span class="tinfo"><span class="tk">축구교실<span class="go" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span><span class="ts"><span>100평 규모 실내 구장</span> <span>전 과정 STOPIA FC 커리큘럼</span></span></span>
       </button>
+  </div>
+  <div class="home-news">
+    <a class="ticker" href="#news">
+      <span class="new">모집중</span>
+      <span class="t">26-27 겨울방학특강 · <span class="round">1차 </span>1.4 시작<span class="sports"><span aria-hidden="true"> · </span>농구·축구·배드민턴</span></span>
+      <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+  <div class="section-title"><h2 class="h2">바로가기</h2></div>
+  <div class="shortcuts">
+    <button type="button" class="sc hot" data-flow="trial"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span>체험·상담 신청<small>처음이라면 여기부터</small></span></button>
+    <a class="sc" href="https://docs.google.com/forms/d/e/1FAIpQLSei66NBV9sAb4VYtTs1YrjGKy6UbBY1Wb343fRVLV4VsrYB4A/viewform?usp=header" target="_blank" rel="noopener"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span><span class="member-title">유소년 신규회원가입서</span><small>상담 후 등록 · 구글 신청서</small></span><span class="external" aria-hidden="true">↗</span><span class="sr-only"> (새 창)</span></a>
+    <a class="sc" href="#schedule"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span>시간표<small>실시간 모집 현황</small></span></a>
+    <button type="button" class="sc" data-open="contact"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>종목별 연락처<small>전화·카톡 문의</small></span></button>
   </div>
   <section id="programs" class="programs" aria-labelledby="why">
     <div class="program-head">
@@ -127,42 +149,39 @@
       <div class="jump" role="group" aria-label="종목 선택"><button type="button" data-go="basketball" data-sport="basketball" aria-label="농구"><i></i>농구<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" data-go="soccer" data-sport="soccer" aria-label="축구"><i></i>축구<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </div>
     <ol class="growth"><li>
-      <h3><b><span>01.</span> DO</b> <strong>— 즐기다 <span class="nw">(취미 과정)</span></strong></h3>
-      <p><b class="milestone">흥미 중심 · 스포츠 첫 경험</b>처음 공을 잡는 아이도 부담 없이 빠져드는 재밌는 수업 방식. 놀이와 게임, 작은 성공 경험을 통해 스포츠를 평생의 즐거움으로 만듭니다.</p></li><li>
-      <h3><b><span>02.</span> DEVELOP</b> <strong>— 성장하다 <span class="nw">(정규·성장 과정)</span></strong></h3>
-      <p><b class="milestone">기본기 · 체력 · 팀플레이</b>기본기 · 기초체력 · 팀플레이 3가지 축으로 탄탄하게 성장하는 핵심 과정. 정확한 자세와 협동심을 익히며 진짜 경기력을 키웁니다.</p></li><li>
-      <h3><b><span>03.</span> OVERCOME</b> <strong>— 넘어서다 <span class="nw">(심화·대표 과정)</span></strong></h3>
-      <p><b class="milestone">심화 · 대표 · 실전 무대</b>농구는 개인 기술을 다듬고, 축구는 <span class="nw">STOPIA FC</span> 커리큘럼으로 전술을 익힙니다. 대표팀과 대회에서 실력을 발휘하는 단계입니다.</p></li>
+      <h3><b><span>01.</span> DO</b> <strong>즐기다 <span class="nw">(취미 과정)</span></strong></h3>
+      <p><b class="milestone">흥미 중심 · 스포츠 첫 경험</b>처음 공을 잡는 아이도 부담 없이 즐길 수 있는 수업입니다.</p></li><li>
+      <h3><b><span>02.</span> DEVELOP</b> <strong>성장하다 <span class="nw">(정규·성장 과정)</span></strong></h3>
+      <p><b class="milestone">기본기 · 체력 · 팀플레이</b>정확한 자세와 협동심을 익히며 경기력을 키우는 핵심 과정입니다.</p></li><li>
+      <h3><b><span>03.</span> OVERCOME</b> <strong>넘어서다 <span class="nw">(심화·대표 과정)</span></strong></h3>
+      <p><b class="milestone">심화 · 대표반 · 실전 무대</b>개인 기술과 팀 전술을 다듬고, 대표반에서는 대회에 출전해 실력을 발휘합니다.</p></li>
     </ol>
   </section>
   <section class="parents" id="parents" aria-labelledby="parent-title">
     <h2 tabindex="-1" id="parent-title">학부모 FAQ</h2>
     <details open>
-      <summary><span><b>Q.</b> <span class="nw">스토피아 FC</span>와는 어떤 수업을 함께하나요?</span></summary>
-      <p><b>A.</b> 축구교실의 DO(취미)와 DEVELOP(성장)은 디오스포츠 자체 프로그램입니다. OVERCOME(심화·대표) 단계에서 <span class="nw">STOPIA FC</span> 커리큘럼으로 전술을 익히고 대회를 준비합니다.</p>
-      
-    </details><details >
-      <summary><span><b>Q.</b> 대표반 생각이 없어도 계속 다닐 수 있나요?</span></summary>
-      <p><b>A.</b> 물론입니다. DO와 DEVELOP 과정만으로도 기본기·기초체력·팀플레이를 충분히 즐기며 꾸준히 다닐 수 있습니다. 심화·대표반 도전은 아이의 흥미와 가정의 선택에 따라 결정됩니다.</p>
-      
-    </details><details >
       <summary><span><b>Q.</b> 처음 시작하는 아이는 어느 단계로 들어가나요?</span></summary>
       <p><b>A.</b> 처음 스포츠를 접하는 아이는 DO(취미) 과정에서 즐겁게 적응한 뒤 DEVELOP(성장)으로 이어가는 것을 추천합니다. 기존 경험이 있다면 체험 수업 후 아이 수준에 맞는 반을 안내해 드립니다.</p>
-      
-    </details><details >
-      <summary><span><b>Q.</b> 체험·상담 신청과 셔틀 문의는 어디로 하나요?</span></summary>
-      <p><b>A.</b> 체험과 상담은 신청 센터에서 한 번에 신청할 수 있어요. 농구 차량 신청은 ‘다니고 있어요’에서 가능합니다. 전화는 농구 <a class="tel-link" data-sport="basketball" href="tel:02-425-3278" aria-label="DO basketball 전화 걸기 02-425-3278"><span class="nw">02-425-3278</span></a>, 축구 <a class="tel-link" data-sport="soccer" href="tel:02-420-3278" aria-label="STOPIA FC 전화 걸기 02-420-3278"><span class="nw">02-420-3278</span></a>입니다.</p>
+    </details>
+    <details>
+      <summary><span><b>Q.</b> <span class="nw">STOPIA FC</span>는 어떤 수업을 하나요?</span></summary>
+      <p><b>A.</b> 취미(기초)부터 성장·심화·대표반까지 전 과정을 <span class="nw">STOPIA FC</span> 커리큘럼으로 운영합니다. 아이의 연령과 수준에 맞춰 단계별로 배정되며, 처음 시작하는 아이도 기초반부터 차근차근 배울 수 있습니다.</p>
+    </details>
+    <details>
+      <summary><span><b>Q.</b> 대표반 생각이 없어도 계속 다닐 수 있나요?</span></summary>
+      <p><b>A.</b> 물론입니다. DO와 DEVELOP 과정만으로도 기본기·기초체력·팀플레이를 충분히 즐기며 꾸준히 다닐 수 있습니다. 심화·대표반 도전은 아이의 흥미와 가정의 선택에 따라 결정됩니다.</p>
+    </details>
+    <details>
+      <summary><span><b>Q.</b> 체험·상담 신청과 차량 문의는 어디로 하나요?</span></summary>
+      <p><b>A.</b> 체험과 상담은 <a href="#apply">신청 센터</a>에서 한 번에 신청할 수 있습니다. 농구교실 차량은 신청 센터에서 농구를 선택한 후 ‘다니고 있어요’에서 신청할 수 있습니다.</p>
+      <ul class="rc-list">
+        <li data-sport="basketball"><a class="tel-link" href="tel:02-425-3278"><i></i>농구교실 <span>02-425-3278</span></a></li>
+        <li data-sport="soccer"><a class="tel-link" href="tel:02-420-3278"><i></i>축구교실 <span>02-420-3278</span></a></li>
+      </ul>
       <button type="button" class="btn btn-ink" data-open="contact"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> 종목별 연락처</button>
     </details>
   </section>
-  <div class="section-title"><h2 class="h2">바로가기</h2><small>QUICK</small></div>
-  <div class="shortcuts">
-    <button type="button" class="sc hot" data-flow="trial"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><span>체험·상담 신청<small>처음이라면 여기부터</small></span></button>
-    <a class="sc" href="https://docs.google.com/forms/d/e/1FAIpQLSei66NBV9sAb4VYtTs1YrjGKy6UbBY1Wb343fRVLV4VsrYB4A/viewform?usp=header" target="_blank" rel="noopener"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span><span class="member-title">유소년 신규회원가입서</span><small>상담 후 등록할 때</small></span></a>
-    <a class="sc" href="#schedule"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span>시간표<small>실시간 모집 현황</small></span></a>
-    <button type="button" class="sc" data-open="contact"><span class="ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>전화·카톡<small>종목별 연락처</small></span></button>
-  </div>
-  <div class="home-news"><a class="ticker" href="#news"><span class="new">모집중</span><span class="t">겨울방학 특강 · 회당 <span class="nw">60분 3만원</span> / <span class="nw">80분 4만원</span></span><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section>
+    </section>
     <section class="view" id="view-sport" data-view="sport" hidden></section>
     <section class="view" id="view-apply" data-view="apply" hidden aria-labelledby="h-apply"></section>
     <section class="view" id="view-schedule" data-view="schedule" hidden aria-labelledby="h-schedule"></section>
@@ -172,7 +191,13 @@
 </div>
 
 <div class="action-bar" id="action-bar" hidden></div>
-<nav class="tabbar" aria-label="하단 탭"></nav>
+<nav class="tabbar" aria-label="하단 탭">
+      <a href="#home" data-nav="home" aria-current="page"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>홈</span></a>
+      <a href="#sport/basketball" data-nav="sport"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span>종목</span></a>
+      <a href="#apply" data-nav="apply"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>신청</span></a>
+      <a href="#schedule" data-nav="schedule"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span>시간표</span></a>
+      <a href="#news" data-nav="news"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg></span><span>소식</span></a>
+</nav>
 
 <div class="sheet" id="sheet">
   <div class="scrim" data-close></div>

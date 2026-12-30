@@ -54,7 +54,10 @@ export function createSchedule({host, sports, esc, onSport, onLesson, isActive})
         ${Object.keys(sports).map(k => `<button type="button" data-ttsport="${k}" aria-pressed="${sport === k}">${esc(sports[k].name)}</button>`).join('')}
       </div>
     </div>
-    <p class="week-help">원하는 수업을 눌러 체험·상담을 신청하세요.</p>
+    <div class="week-sub">
+      <p class="week-help">원하는 수업을 눌러 체험·상담을 신청하세요.</p>
+      <a href="#news/calendar">월간 일정 달력 →</a>
+    </div>
     <div class="week-body"></div>`;
     paint();
     refresh();

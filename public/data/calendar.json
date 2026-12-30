@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-30",
+  "months": {
+    "2027-01": {
+      "status": "confirmed",
+      "notes": [
+        "1월 1일(금)은 신정 휴무입니다. 금요일반은 1월 29일 금요일에 수업합니다.",
+        "1월 30일(토)·31일(일)은 2월 토·일요일반 보충 수업입니다(2월 설 연휴 대신)."
+      ]
+    },
+    "2027-02": {
+      "status": "partial",
+      "notes": [
+        "2월 일반 수업 회차와 휴무일은 확정 후 안내합니다.",
+        "8~12일 휴강은 겨울방학특강에만 해당합니다."
+      ]
+    },
+    "2027-03": { "status": "pending" },
+    "2027-04": { "status": "pending" },
+    "2027-05": { "status": "pending" },
+    "2027-06": { "status": "pending" },
+    "2027-07": { "status": "pending" },
+    "2027-08": { "status": "pending" },
+    "2027-09": { "status": "pending" },
+    "2027-10": { "status": "pending" },
+    "2027-11": { "status": "pending" },
+    "2027-12": { "status": "pending" }
+  },
+  "events": [
+    { "id": "2027-newyear", "type": "off", "start": "2027-01-01", "label": "신정 휴무", "short": "휴무", "detail": "신정 휴무입니다. 금요일반은 1월 29일 금요일에 수업합니다." },
+    { "id": "2027-01-s1", "type": "class", "start": "2027-01-02", "end": "2027-01-08", "label": "1회", "detail": "1월 정규 수업 1회차입니다." },
+    { "id": "2027-01-s2", "type": "class", "start": "2027-01-09", "end": "2027-01-15", "label": "2회", "detail": "1월 정규 수업 2회차입니다." },
+    { "id": "2027-01-s3", "type": "class", "start": "2027-01-16", "end": "2027-01-22", "label": "3회", "detail": "1월 정규 수업 3회차입니다." },
+    { "id": "2027-01-s4", "type": "class", "start": "2027-01-23", "end": "2027-01-28", "label": "4회", "detail": "1월 정규 수업 4회차입니다." },
+    { "id": "2027-01-fri", "type": "makeup", "start": "2027-01-29", "label": "4회·보충", "short": "4회 보충", "detail": "금요일반 4회차 수업입니다(1월 1일 신정 휴무 보충)." },
+    { "id": "2027-02-weekend", "type": "makeup", "start": "2027-01-30", "end": "2027-01-31", "label": "2월 보충", "detail": "2월 토·일요일반 보충 수업입니다(2월 설 연휴 대신)." },
+    { "id": "2027-02-start", "type": "class", "start": "2027-02-01", "label": "2월 수업 시작", "short": "수업 시작", "detail": "2월 수업이 시작됩니다." },
+    { "id": "winter-2627-1", "type": "special", "start": "2027-01-04", "end": "2027-01-29", "weekdays": [1, 2, 3, 4, 5], "label": "특강 1차", "short": "특강", "detail": "겨울방학특강 1차(4주) 기간입니다. 수업 요일은 반마다 다릅니다." },
+    { "id": "winter-2627-event", "type": "special", "start": "2027-02-01", "end": "2027-02-05", "label": "특강 이벤트", "short": "이벤트", "detail": "겨울방학특강 이벤트 주간입니다." },
+    { "id": "winter-2627-break", "type": "special", "off": true, "start": "2027-02-08", "end": "2027-02-12", "label": "특강 휴강", "detail": "겨울방학특강 휴강 기간입니다." },
+    { "id": "winter-2627-2", "type": "special", "start": "2027-02-15", "end": "2027-02-26", "weekdays": [1, 2, 3, 4, 5], "label": "특강 2차", "short": "특강", "detail": "겨울방학특강 2차(2주) 기간입니다. 수업 요일은 반마다 다릅니다." }
+  ]
+}

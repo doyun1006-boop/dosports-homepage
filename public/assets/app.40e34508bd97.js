@@ -74,21 +74,14 @@ const FORMS = {
 };
 const formLink = (id, k, cls, inner, attrs="") =>
   `<a ${attrs} class="${cls}" href="${FORMS[id](k)}" target="_blank" rel="noopener">${inner}<span class="sr-only"> (새 창)</span></a>`;
-const crestSrc = "/assets/stopia-fc-shield.webp";
-function teamMark(k){
-  const paired = k === 'soccer';
-  const label = paired ? "DO × STOPIA FOOTBALL CLUB · JAMSIL" : "DO · JAMSIL";
-  return `<span class="wall${paired ? " pair" : ""}" role="img" aria-label="${label}">
-    <span class="insignia"><span class="do-mark" aria-hidden="true"></span>${paired ? `<span class="cross" aria-hidden="true"></span><span class="crest"><img width="480" height="512" src="${crestSrc}" alt="STOPIA FOOTBALL CLUB 독수리 방패"></span>` : ""}</span>
-    <span class="sign-caption" aria-hidden="true"><b>JAMSIL</b></span>
-  </span>`;
-}
+// Reuse the home marks for the sport header, entry animation and course panel.
+const teamMark = k => $(`#view-home .tile[data-sport="${k}"] .wall`).outerHTML;
 const partnerMark = `<figure class="partner-sign">${teamMark('soccer')}</figure>`;
 const wordHTML = k => `${esc(S[k].word[0])} <em>${esc(S[k].word[1])}</em>`;
 const sShort = k => S[k].short;
 const localName = s => s.local || s.name;
 const pickName = s => `${s.short} · <strong class="nw">${s.name}</strong>`;
-const FEES_2027 = `<p class="fee-note">${ic('info')}<span>2027년 교육비 조정 예정 · 신규 1월·기존 4월 적용 · 교육비는 상담 때 안내합니다. <a href="#news">자세히</a></span></p>`;
+const FEES_2027 = `<p class="fee-note">${ic('info')}<span>2027년 교육비 조정 예정 · 신규 1월·기존 4월 적용 · 교육비는 상담 때 안내합니다. <a href="#news/fees">자세히</a></span></p>`;
 const WINTER_BUS = '특강 차량은 주 2회 이상 신청 시 배정 · 26-27 겨울방학특강 전용 기준';
 const FLOWS = {
   trial: {t:'체험·상담 신청', g:'new', i:'star', d:'체험수업과 반 배정 상담을 한 번에'},
@@ -118,7 +111,7 @@ function markNav(){
   });
   $$('.rail-sports button').forEach(b => st.view==='sport' && b.dataset.go===st.sport ? b.setAttribute('aria-current','true') : b.removeAttribute('aria-current'));
 }
-const keepBrands = text => esc(text).replace(/02-\d{3,4}-\d{4}|DO SPORTS|DO basketball|STOPIA FC|DO × [A-Z ]+/g, nw);
+const keepBrands = text => esc(text).replace(/02-\d{3,4}-\d{4}|DO SPORTS|DO basketball|STOPIA FC/g, nw);
 const secFor = k => [['s-about','위치·시설'],['s-course','과정·요금'],...(S[k].bus?[['s-bus','차량']]:[]),['s-faq','FAQ']];
 function feeBlock(k){
   if (!S[k].fees) return `
@@ -137,14 +130,14 @@ function feeBlock(k){
           <div><dt><b>정규 · 주말</b><small>70분 수업 · 월 4회</small></dt><dd><span class="num">120,000</span><small>원</small></dd></div>
         </dl>
         <p class="fee-note">${ic('info')}<span>DO 수업 주 2회 이상 + 3개월 선납 시 10% 추가 할인 · 3개월 선납 시 차량비 면제</span></p>
-        <p class="fee-note">${ic("info")}<span>기존 회원은 2027년 4월부터 교육비가 조정됩니다. <a href="#news">자세히</a></span></p>
+        <p class="fee-note">${ic("info")}<span>기존 회원은 2027년 4월부터 교육비가 조정됩니다. <a href="#news/fees">자세히</a></span></p>
       </section>
       <section class="blk wide" aria-labelledby="b-winter"><p class="lbl">26-27 겨울방학특강 · 모집중</p><h3 id="b-winter">특강 수강료</h3><dl class="fees">
           <div><dt><b>특강 · 60분</b><small>회당</small></dt><dd><span class="num">30,000</span><small>원</small></dd></div>
           <div><dt><b>특강 · 80분</b><small>회당</small></dt><dd><span class="num">40,000</span><small>원</small></dd></div>
         </dl>
         <p class="fee-note">${ic("bus")}<span>${WINTER_BUS}</span></p>
-        <div class="row-btns">${formLink("special",k,"btn btn-ink","특강 신청")}<a href="#news" class="btn btn-ghost">특강 안내</a></div>
+        <div class="row-btns">${formLink("special",k,"btn btn-ink","특강 신청")}<a href="#news/winter" class="btn btn-ghost">특강 안내</a></div>
       </section>`;
 }
 function busBlock(k){
@@ -340,8 +333,8 @@ function pickedLesson() {
     ${F.step===2 ? `<button type="button" data-unlesson>${isLesson()?'다른 시간으로 신청':'수업 선택 해제'}</button>` : ''}
   </div>`;
 }
-const PHOTOS=[["/assets/winter-2627-1-info.webp","26-27 겨울방학특강 1/5 모집 안내: 기간 1차 1.4~1.29, 2차 2.15~2.26, 종목 농구·축구·배드민턴, 60분 30,000원·80분 40,000원"],["/assets/winter-2627-2-schedule.webp","26-27 겨울방학특강 2/5 시간표: 농구·축구·배드민턴 시간대별 수업과 대상"],["/assets/winter-2627-3-guide.webp","26-27 겨울방학특강 3/5 교육비·팀수업·환불 안내"],["/assets/winter-2627-4-curriculum.webp","26-27 겨울방학특강 4/5 종목·레벨별 커리큘럼"],["/assets/winter-2627-5-apply.webp","26-27 겨울방학특강 5/5 신청 방법: dosportsclub.com 온라인 신청 후 상담·반 배정, 결제, 차량·수업 안내"],["/assets/class-2027-01-1-cover.webp","2027년 1월 수업 안내 1/2 표지"],["/assets/class-2027-01-2-calendar.webp","2027년 1월 수업 일정 2/2 요일별 수업 날짜 달력"],["/assets/tournament-songpa7-01.webp","제7회 송파구청장배 농구대회: 대회 첫날 경기 전, 상대 팀과 나란히 선 U12 친구들"],["/assets/tournament-songpa7-02.webp","제7회 송파구청장배 농구대회: 형광 조끼를 입고 줄을 맞춰 선 친구들"],["/assets/tournament-songpa7-03.webp","제7회 송파구청장배 농구대회: 경기 사이 코치님과 작전 회의"],["/assets/tournament-songpa7-04.webp","제7회 송파구청장배 농구대회: 상대 슛을 막으려 손을 높이 뻗은 수비"],["/assets/tournament-songpa7-05.webp","제7회 송파구청장배 농구대회: 드리블로 수비를 뚫고 나가는 모습"],["/assets/tournament-songpa7-06.webp","제7회 송파구청장배 농구대회: 행운상을 받은 친구들"],["/assets/tournament-songpa7-07.webp","제7회 송파구청장배 농구대회: 둘째 날, 코치님과 손을 모아 힘을 내는 U9 친구들"],["/assets/tournament-songpa7-08.webp","제7회 송파구청장배 농구대회: 몸을 풀며 드리블 연습"],["/assets/tournament-songpa7-09.webp","제7회 송파구청장배 농구대회: U11 경기, 공을 지키며 다음 움직임을 살피는 모습"],["/assets/tournament-songpa7-10.webp","제7회 송파구청장배 농구대회: 메달을 걸고 대회 현수막 앞에서 단체 사진"],["/assets/tournament-songpa7-11.webp","제7회 송파구청장배 농구대회: U11 친구들도 메달을 들고 활짝"]];
-const photoGroups=[[0,5,"26-27 겨울방학특강"],[5,7,"1월 수업 안내"],[7,18,"대회 사진"]];
+const PHOTOS=[["/assets/winter-2627-1-info.webp","26-27 겨울방학특강 1/5 모집 안내: 기간 1차 1.4~1.29, 2차 2.15~2.26, 종목 농구·축구·배드민턴, 60분 30,000원·80분 40,000원"],["/assets/winter-2627-2-schedule.webp","26-27 겨울방학특강 2/5 시간표: 농구·축구·배드민턴 시간대별 수업과 대상"],["/assets/winter-2627-3-guide.webp","26-27 겨울방학특강 3/5 교육비·팀수업·환불 안내"],["/assets/winter-2627-4-curriculum.webp","26-27 겨울방학특강 4/5 종목·레벨별 커리큘럼"],["/assets/winter-2627-5-apply.webp","26-27 겨울방학특강 5/5 신청 방법: dosportsclub.com 온라인 신청 후 상담·반 배정, 결제, 차량·수업 안내"],["/assets/tournament-songpa7-01.webp","제7회 송파구청장배 농구대회: 대회 첫날 경기 전, 상대 팀과 나란히 선 U12 친구들"],["/assets/tournament-songpa7-02.webp","제7회 송파구청장배 농구대회: 형광 조끼를 입고 줄을 맞춰 선 친구들"],["/assets/tournament-songpa7-03.webp","제7회 송파구청장배 농구대회: 경기 사이 코치님과 작전 회의"],["/assets/tournament-songpa7-04.webp","제7회 송파구청장배 농구대회: 상대 슛을 막으려 손을 높이 뻗은 수비"],["/assets/tournament-songpa7-05.webp","제7회 송파구청장배 농구대회: 드리블로 수비를 뚫고 나가는 모습"],["/assets/tournament-songpa7-06.webp","제7회 송파구청장배 농구대회: 행운상을 받은 친구들"],["/assets/tournament-songpa7-07.webp","제7회 송파구청장배 농구대회: 둘째 날, 코치님과 손을 모아 힘을 내는 U9 친구들"],["/assets/tournament-songpa7-08.webp","제7회 송파구청장배 농구대회: 몸을 풀며 드리블 연습"],["/assets/tournament-songpa7-09.webp","제7회 송파구청장배 농구대회: U11 경기, 공을 지키며 다음 움직임을 살피는 모습"],["/assets/tournament-songpa7-10.webp","제7회 송파구청장배 농구대회: 메달을 걸고 대회 현수막 앞에서 단체 사진"],["/assets/tournament-songpa7-11.webp","제7회 송파구청장배 농구대회: U11 친구들도 메달을 들고 활짝"]];
+const photoGroups=[[0,5,"26-27 겨울방학특강"],[5,16,"대회 사진"]];
 function newsGallery(g){
  const [start,end,title]=photoGroups[g];
  return `<div class="photos g${g}" role="group" aria-label="${title}">${PHOTOS.slice(start,end).map(([src,alt],i)=>`<button type="button" data-gallery="${start+i}" aria-label="${esc(alt)} 크게 보기"><img loading="lazy" src="${src.replace('.webp','-thumb.webp')}" alt=""><span>${i+1} / ${end-start}</span></button>`).join('')}</div>`;
@@ -353,9 +346,138 @@ function openPhoto(i){
  plainSheet(`${title} · ${i+1-start}/${end-start}`,`<figure class="lightbox" style="margin:0"><a href="${src}" target="_blank" rel="noopener" aria-label="원본 열기"><img src="${src}" alt="${esc(alt)}"></a><p>${esc(alt)}</p><a href="${src}" target="_blank" rel="noopener">원본 크게 보기 ↗</a></figure>`,
  `<button type="button" class="btn btn-ghost" data-gallery="${i===start?end-1:i-1}">이전 사진</button><button type="button" class="btn btn-ink" data-gallery="${i===end-1?start:i+1}">다음 사진</button>`);
 }
+// Dates are local to the club. Month keys and event ranges come from the published schedule.
+async function mountCalendar(host) {
+  try {
+    const res = await fetch('/data/calendar.json', {cache:'no-cache', signal:AbortSignal.timeout(8000)});
+    if (!res.ok) throw Error('Calendar unavailable');
+    const data = await res.json();
+    if (host.isConnected) showCalendar(host, data);
+  } catch {
+    host.innerHTML = '<p role="status">월간 일정을 불러오지 못했어요. 다시 시도하거나 문의해 주세요.</p><button type="button" class="btn btn-ghost">다시 시도</button> <button type="button" class="btn btn-ghost" data-open="contact">전화·상담 문의</button>';
+    $('button', host).onclick = () => {
+      host.textContent = '일정을 불러오고 있어요.';
+      mountCalendar(host);
+    };
+  }
+}
+
+function showCalendar(host, {version, months, events}) {
+  const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+  const keys = Object.keys(months).filter(k => validDate(k + '-01') && months[k]).sort();
+  if (version !== 1 || !keys.length || !Array.isArray(events)) throw Error('Invalid calendar');
+  const types = {class:'수업 회차',off:'휴무',makeup:'보충',special:'겨울방학특강'};
+  const valid = events.filter(e => e && typeof e.type === 'string' && Object.hasOwn(types, e.type) && e.label &&
+    validDate(e.start) && (!e.end || (validDate(e.end) && e.end >= e.start)) &&
+    (!e.weekdays || Array.isArray(e.weekdays)));
+  const today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
+  const current = today.slice(0,7);
+  const weekdays = [...'일월화수목금토'];
+  let index = keys.findIndex(key => key >= current);
+  if (index < 0) index = keys.length - 1;
+
+  function draw() {
+    const key = keys[index];
+    const [year, month] = key.split('-').map(Number);
+    const {status} = months[key];
+    const notes = Array.isArray(months[key].notes) ? months[key].notes : [];
+    const offset = new Date(year, month - 1, 1).getDay();
+    const count = new Date(year, month, 0).getDate();
+    const days = Array.from({length:count}, (_,i) => {
+      const n = i + 1, weekday = (i + offset) % 7;
+      const iso = key + '-' + String(n).padStart(2,'0');
+      const items = valid.filter(e => e.start <= iso && iso <= (e.end || e.start) && (!e.weekdays || e.weekdays.includes(weekday)));
+      return {date:`${month}월 ${n}일(${weekdays[weekday]})`, items};
+    });
+    const todayNum = current === key ? Number(today.slice(-2)) : 0;
+    const tabStop = todayNum || 1;
+    const legend = Object.entries(types).filter(([type]) => days.some(d => d.items.some(e => e.type === type)));
+
+    function cell(n) {
+      if (n < 1 || n > count) return '<td></td>';
+      const {date, items} = days[n-1], main = items[0];
+      const title = items.map(e => e.label).join(', ') || '공지된 일정 없음';
+      const tags = items.map(e => `<span class="cal-tag" data-kind="${e.type}" ${e.off ? 'data-off' : ''}><span class="cal-wide">${esc(e.label)}</span><span class="cal-short">${esc(e.short || e.label)}</span></span>`);
+      return `<td><button type="button" data-date="${n}" data-kind="${main?.type || 'none'}"
+        aria-label="${date} ${esc(title)}" aria-pressed="${n === todayNum}" tabindex="${n === tabStop ? 0 : -1}" ${n === todayNum ? 'aria-current="date"' : ''}>
+        <b>${n}</b>${tags.join('')}</button></td>`;
+    }
+    const rows = Array.from({length:Math.ceil((count+offset)/7)}, (_,r) =>
+      '<tr>' + weekdays.map((_,c) => cell(7*r + c - offset + 1)).join('') + '</tr>');
+    host.innerHTML = `
+      <div class="cal-board">
+        <div class="cal-head">
+          <h2 class="h2" id="cal-title">월간 일정 달력</h2>
+          <div class="cal-nav">
+            <button type="button" aria-label="이전 달" data-month="-1" ${index === 0 ? 'disabled' : ''}>${ic('arrow')}</button>
+            <strong id="cal-month" aria-live="polite">${year}년 ${month}월</strong>
+            <button type="button" aria-label="다음 달" data-month="1" ${index === keys.length-1 ? 'disabled' : ''}>${ic('arrow')}</button>
+          </div>
+        </div>
+        <table class="cal-grid" aria-labelledby="cal-month cal-title">
+          <thead><tr>${weekdays.map(d => `<th scope="col">${d}</th>`).join('')}</tr></thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>
+        <div class="cal-key">${legend.map(([type, label]) => `<span data-kind="${type}">${label}</span>`).join('')}</div>
+      </div>
+      <div class="cal-side">
+        <div class="cal-day" role="status" aria-atomic="true"></div>
+        <div class="cal-notes"><h3>${month}월 주요 일정</h3>
+          <ul class="${status === 'partial' ? 'cal-notice' : ''}">${notes.map(text => `<li>${esc(text)}</li>`).join('')}</ul>
+          <a href="#schedule">실시간 시간표 보기 ${ic('arrow')}</a>
+        </div>
+      </div>`;
+
+    function select(n) {
+      const {date, items} = days[n-1];
+      const old = $('.cal-grid [tabindex="0"]', host), active = $(`[data-date="${n}"]`, host);
+      old.setAttribute('aria-pressed','false');
+      old.tabIndex = -1;
+      active.setAttribute('aria-pressed','true');
+      active.tabIndex = 0;
+      const detail = $('.cal-day', host);
+      detail.innerHTML = `<h3>${date}</h3>` + (items.map(e =>
+        `<p><b>${esc(e.label)}</b>${e.detail ? `<span>${esc(e.detail)}</span>` : ''}</p>`
+      ).join('') || '<p>공지된 일정이 없습니다.</p>');
+    }
+    if (todayNum) select(todayNum);
+    else {
+      $('.cal-day',host).innerHTML = '<h3>날짜별 일정</h3><p>달력에서 날짜를 누르면 그날의 수업과 특강을 확인할 수 있어요.</p>';
+    }
+    $('.cal-nav', host).onclick = event => {
+      const btn = event.target.closest('[data-month]');
+      if (!btn || btn.disabled) return;
+      index += Number(btn.dataset.month);
+      draw();
+      const same = $(`[data-month="${btn.dataset.month}"]`,host);
+      (same.disabled ? $('[data-month]:enabled',host) : same)?.focus({preventScroll:true});
+    };
+    $('.cal-grid',host).onkeydown = event => {
+      const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];
+      if (!step || !event.target.dataset.date) return;
+      event.preventDefault();
+      const n = Number(event.target.dataset.date) + step;
+      if (n < 1 || n > count) return;
+      select(n);
+      $(`[data-date="${n}"]`, host).focus();
+    };
+    $('.cal-grid',host).onclick = event => {
+      const btn = event.target.closest('[data-date]');
+      if (!btn) return;
+      select(Number(btn.dataset.date));
+      const detail = $('.cal-day', host);
+      if (detail.getBoundingClientRect().bottom > innerHeight - $('.tabbar').offsetHeight) {
+        detail.scrollIntoView({block:'nearest', behavior:reduce ? 'instant' : 'smooth'});
+      }
+    };
+  }
+  draw();
+}
+
 function renderNews(){
   $('#view-news').innerHTML = `
   <div class="page-head"><p class="eyebrow rule">NEWS · 대회</p><h1 class="h1" id="h-news">디오스포츠 소식</h1></div>
+  <section class="calendar card" aria-label="월간 일정"><p role="status">일정을 불러오고 있어요.</p></section>
   <article class="news-feature" aria-labelledby="n-w">
     <div>
       <p class="nf-meta"><span class="badge hot">모집중</span> 농구 · 축구 · 배드민턴</p>
@@ -373,27 +495,25 @@ function renderNews(){
       <p>${keepBrands('2022년에 시작한 DO SPORTS가 2027년 5주년을 맞습니다. '+(Date.now()>=Date.parse('2027-01-01T00:00:00+09:00')?'2027년부터':'새해부터')+' 농구교실은 DO basketball, 축구교실은 STOPIA FC로 운영합니다. 5주년 기념 이벤트는 추후 안내합니다.')}</p>
       <p class="muted"><b>교육비 조정</b> · 신규 회원은 2027년 1월부터 새 교육비가 적용됩니다. 2026년 12월 31일까지 등록한 기존 회원은 3월분까지 현재 교육비를 유지하고 4월부터 변경됩니다. 인상 금액은 확정 후 안내합니다.</p>
     </article>
-<section class="card monthly"><p class="eyebrow">CLASS CALENDAR</p><h2 class="h2">2027년 1월 수업 안내</h2>${newsGallery(1)}<details><summary>요일별 수업과 휴무일</summary><ul><li><b>월요일</b> 1월 4일 · 11일 · 18일 · 25일</li>
-          <li><b>화요일</b> 1월 5일 · 12일 · 19일 · 26일</li>
-          <li><b>수요일</b> 1월 6일 · 13일 · 20일 · 27일</li>
-          <li><b>목요일</b> 1월 7일 · 14일 · 21일 · 28일</li>
-          <li><b>금요일</b> 1월 8일 · 15일 · 22일 · 29일</li>
-          <li><b>토요일</b> 1월 2일 · 9일 · 16일 · 23일 · 1월 30일(2월 보충)</li>
-          <li><b>일요일</b> 1월 3일 · 10일 · 17일 · 24일 · 1월 31일(2월 보충)</li>
-        </ul>
-        <ul>
-          <li>1월 1일(금) 신정 휴무 → 금요일반은 1월 29일(금)에 수업합니다.</li>
-          <li>1월 30일(토)·31일(일)은 2월 토·일요일반 보충 수업입니다(2월 설 연휴 대신).</li>
-        </ul></details></section>
-<section class="card guide"><p class="eyebrow">GUIDE</p><h2 class="h2">이용 안내</h2><h3>3개월 선납 혜택</h3><p>DO 수업 주 2회 이상 + 3개월 선납 시 10% 추가 할인 · 농구교실 3개월 선납 시 차량비 면제</p><h3>결석 · 보강</h3><p>같은 종목의 다른 수업에 합류해 보강합니다. 농구는 <a href="${S.basketball.kakao}" target="_blank" rel="noopener">카카오톡</a>으로, 축구는 ${telLink("soccer")}로 연락해 주세요.</p><h3>반 배정 기준</h3><p>가능한 시간을 가장 먼저 보고, 그다음 실력과 나이를 고려해 맞는 반을 추천해 드려요.</p></section>
+    <section class="card guide"><p class="eyebrow">GUIDE</p><h2 class="h2">이용 안내</h2><div><h3>3개월 선납 혜택</h3><p>DO 수업 주 2회 이상 + 3개월 선납 시 10% 추가 할인 · 농구교실 3개월 선납 시 차량비 면제</p></div><div><h3>결석 · 보강</h3><p>같은 종목의 다른 수업에 합류해 보강합니다. 농구는 <a href="${S.basketball.kakao}" target="_blank" rel="noopener">카카오톡</a>으로, 축구는 ${telLink("soccer")}로 연락해 주세요.</p></div><div><h3>반 배정 기준</h3><p>가능한 시간을 가장 먼저 보고, 그다음 실력과 나이를 고려해 맞는 반을 추천해 드려요.</p></div></section>
     <section class="card tournament" aria-labelledby="n-t">
       <p class="eyebrow">대회 · 농구교실</p>
       <h2 class="h2" id="n-t" style="margin-top:4px">제7회 송파구청장배 농구대회</h2>
       <p class="muted" style="margin-top:4px">U9~U12 여러 팀 출전 · 사진을 누르면 크게 볼 수 있어요</p>
-    ${newsGallery(2)}<a class="post-link" href="https://blog.naver.com/do_sports/224503570528" target="_blank" rel="noopener">대회 이야기 읽기 ↗</a>
+    ${newsGallery(1)}<a class="post-link" href="https://blog.naver.com/do_sports/224503570528" target="_blank" rel="noopener">대회 이야기 읽기 ↗</a>
     </section>
 <div class="social"><a class="btn btn-ghost" href="https://blog.naver.com/do_sports" target="_blank" rel="noopener">네이버 블로그 ↗</a><a class="btn btn-ghost" href="https://www.instagram.com/dosports.official" target="_blank" rel="noopener">인스타그램 ↗</a></div>
   </div>`;
+  const calendar = $('#view-news .calendar');
+  mountCalendar(calendar).then(() => {
+    if (!calendar.isConnected || st.view !== "news" || scrollY || isOpen()) return;
+    const target = location.hash === "#news/calendar" ? $("#cal-title") : location.hash === "#news/winter" ? $("#n-w") : location.hash === "#news/fees" ? $("#group-news-title") : null;
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      target.closest("article, .calendar").scrollIntoView({block:"start"});
+    }
+  });
 }
 const F = {};
 const PURPOSES = ['체험수업 신청','상담만 받기'];
@@ -796,7 +916,8 @@ function route(focus = true, visit = null){
   const knownRoute = view === 'sport'
     ? ORDER.includes(a) && (parts.length === 2 || (parts.length === 3 && secFor(a).some(([id])=>id === sec)))
     : view === 'home' ? (parts.length === 1 || (parts.length === 2 && ['programs','parents'].includes(a)))
-    : parts.length === 1 && ['apply','schedule','news'].includes(view);
+    : view === 'news' ? parts.length === 1 || (parts.length === 2 && ['calendar','winter','fees'].includes(a))
+    : parts.length === 1 && ['apply','schedule'].includes(view);
   const saved=history.state, selection=saved?.kind;
   if (!booted && saved?.sheet) history.replaceState({sport:saved.sport},"",location.href);
   if (!knownRoute || !ORDER.includes(st.sport)
